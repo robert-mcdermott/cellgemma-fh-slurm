@@ -1203,9 +1203,13 @@ folder is submitted the same way.</p>
 <h2 id="sizing-shards-and-time-limits">Sizing shards and time limits<a class="headerlink" href="#sizing-shards-and-time-limits" title="Permanent link">&para;</a></h2>
 <p>Run time is dominated by generated tokens: about 2 per gene, so <code>--max-new-tokens 1024</code> returns
 the top ~512 genes, and the total is roughly perturbations x replicates x tokens. The check
-prints this maximum. The table uses a planning figure of 1,500 output tokens per second per
-L40S. It has not been measured on the cluster yet, so replace it with your pilot's
-<code>seconds_per_perturbation</code>.</p>
+prints this maximum.</p>
+<p><strong>Measured speed.</strong> The first screen on the cluster (December 2026: 14 drugs, 10 samples of up to
+1,024 tokens, two tasks of 7 drugs each on L40S GPUs) took <strong>3.85 seconds per perturbation</strong>,
+about 2,600 output tokens per second per GPU, after about 3 minutes per task to load the model.
+The table scales that rate. Tasks with more perturbations batch more sequences at once and may
+run faster; 8,192-token outputs may run slower, because fewer long sequences fit in GPU memory.
+Time a pilot for your own settings (<code>seconds_per_perturbation</code> in <code>summary.csv</code>).</p>
 <table>
 <thead>
 <tr>
@@ -1219,38 +1223,38 @@ L40S. It has not been measured on the cluster yet, so replace it with your pilot
 <tr>
 <td>100 drugs x 3 replicates x 1,024</td>
 <td style="text-align: right;">0.3 M</td>
-<td style="text-align: right;">~4 min</td>
+<td style="text-align: right;">~2 min</td>
 <td style="text-align: right;">-</td>
 </tr>
 <tr>
 <td>15,000 compounds x 1 x 1,024</td>
 <td style="text-align: right;">15 M</td>
-<td style="text-align: right;">~3 h</td>
-<td style="text-align: right;">~25 min</td>
+<td style="text-align: right;">~1.6 h</td>
+<td style="text-align: right;">~12 min</td>
 </tr>
 <tr>
 <td>15,000 compounds x 10 replicates x 1,024</td>
 <td style="text-align: right;">154 M</td>
-<td style="text-align: right;">~28 h</td>
-<td style="text-align: right;">~3.5 h</td>
+<td style="text-align: right;">~16 h</td>
+<td style="text-align: right;">~2 h</td>
 </tr>
 <tr>
 <td>18,238 K562 knockdowns x 10 replicates x 1,024</td>
 <td style="text-align: right;">187 M</td>
-<td style="text-align: right;">~35 h</td>
-<td style="text-align: right;">~4.5 h</td>
+<td style="text-align: right;">~20 h</td>
+<td style="text-align: right;">~2.5 h</td>
 </tr>
 <tr>
-<td>20,000 knockdowns x 1 x 8,192</td>
+<td>20,000 knockdowns x 1 x 8,192 (extrapolated)</td>
 <td style="text-align: right;">164 M</td>
-<td style="text-align: right;">~30 h</td>
-<td style="text-align: right;">~4 h</td>
+<td style="text-align: right;">~18 h</td>
+<td style="text-align: right;">~2.2 h</td>
 </tr>
 </tbody>
 </table>
-<p>Choose shards so each task finishes well within a day: shorter tasks start sooner and resume
-cheaply. <code>chorus</code> has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly
-wait. Each task also spends a few minutes loading the model.</p>
+<p>Add about 3 minutes per task for loading the model, plus time waiting in the queue. Choose
+shards so each task finishes well within a day: shorter tasks start sooner and resume cheaply.
+<code>chorus</code> has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly wait.</p>
 <p>Storage: with vectors, allow about 0.2 MB per perturbation; <code>replicates.jsonl</code> grows with
 replicates and tokens (about 8 KB per 1,024-token sample). <code>--no-vectors</code> keeps readouts and
 top genes only.</p>

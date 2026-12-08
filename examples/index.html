@@ -956,8 +956,13 @@ PARP and others), ten samples each, scored on two immune genes:</p>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># once screen-status says "Merged results":</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span>--top<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<p><code>merged/summary.csv</code> ranks the drugs by their effect on CD274 (PD-L1) relative to the rest of the
-screen. To see whether drugs with the same mechanism look alike, load the residual vectors with
+<p><code>scripts/analyze_screen.py</code> shows, for CD274 (PD-L1) and B2M, which drugs' samples called the gene
+and how they rank. In the first cluster run (December 2026) the model never wrote CD274 within
+1,024 tokens for any drug. It called B2M up for four drugs (Erlotinib, Decitabine, Dasatinib and
+Trametinib), but their residuals were within 0.02 of the shared baseline: no strong drug-specific
+change at this output length. To probe genes outside the top ~512, rerun with
+<code>--max-new-tokens 8192</code>. To see whether drugs with the same mechanism look alike, load the residual
+vectors with
 <code>cellgemma_kit.screen.load_vectors("$RUNS/drugs/merged", field="mean_residual")</code>; the heatmap and
 similarity cells of <code>notebooks/02_virtual_drug_screen.ipynb</code> show one way to plot them.</p>
 <h2 id="3-crispr-knockdowns-in-k562">3. CRISPR knockdowns in K562<a class="headerlink" href="#3-crispr-knockdowns-in-k562" title="Permanent link">&para;</a></h2>

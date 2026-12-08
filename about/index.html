@@ -985,10 +985,10 @@
 <li>Decoders are tied to their assay and dataset; new assays need a retrained decoder.</li>
 <li>Accuracy falls as questions move away from the training data. There are no independent
   benchmarks yet.</li>
-<li>The GPU check passed on a <code>chorus</code> L40S (harmony06) in December 2026. The batch screen
-  workflow has been tested end to end only under a simulated <code>sbatch</code> so far: run a pilot before
-  relying on a large screen. Screen sizes in this guide use a planning throughput until a
-  pilot measures the real one.</li>
+<li>The GPU check passed on a <code>chorus</code> L40S (harmony06) in December 2026, and a 14-drug screen ran
+  end to end on the cluster (array tasks on <code>chorus</code>, merge on <code>campus-new</code>) at 3.85 seconds per
+  perturbation. Resuming after a failed task has been tested only under a simulated <code>sbatch</code> so
+  far. Run a pilot with your own settings before a large screen.</li>
 </ul>
 <h2 id="what-is-pinned">What is pinned<a class="headerlink" href="#what-is-pinned" title="Permanent link">&para;</a></h2>
 <table>

@@ -944,9 +944,11 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/kd<span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>--top<span class="w"> </span><span class="m">25</span><span class="w"> </span>--csv<span class="w"> </span>top_gypb.csv
 </code></pre></div>
 <p>It takes the run folder (or its <code>merged/</code> folder) and prints run quality (median genes called per
-sample, the share of samples that hit the token limit), then each readout's highest and lowest
-z-scores, and optionally writes the ranked table. Before the merge job has finished it says that
-the results are not ready yet.</p>
+sample, the share of samples that hit the token limit). For each readout gene it then separates
+the perturbations whose samples called the gene from those that carry only the shared baseline,
+and ranks the called ones by z-score or, when many rows are baseline-only, by residual
+(<a href="#how-to-rank">how to rank</a>). It can write the ranking to a CSV. Before the merge job has
+finished it says that the results are not ready yet.</p>
 <h2 id="summarycsv-columns"><code>summary.csv</code> columns<a class="headerlink" href="#summarycsv-columns" title="Permanent link">&para;</a></h2>
 <p>Per perturbation:</p>
 <table>
@@ -1036,9 +1038,22 @@ the results are not ready yet.</p>
 </table>
 <h2 id="how-to-rank">How to rank<a class="headerlink" href="#how-to-rank" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Sort by <code>G_z</code></strong> (the default order for the first readout). Never by <code>G_reference_z</code> or <code>G_t</code>
-  alone: a shared baseline can give a large <code>t</code> even when the model never called the gene.
-  Rows with a blank <code>G_z</code> are unranked and listed last.</li>
+<li><strong>Called up or down is relative to the control cell; the residual is relative to the shared
+  baseline.</strong> Every perturbation starts from the dataset's mean shift, which can itself raise or
+  lower a gene. <code>G_frac_up</code> / <code>G_frac_down</code> count samples that called the gene up or down versus
+  the control. <code>G_mean_residual</code> is the change beyond the shared baseline: a gene can be called
+  up and still have a negative residual, meaning it rises less than for the typical perturbation.</li>
+<li><strong>Sort by <code>G_z</code></strong> (the default order for the first readout) when most perturbations called the
+  gene. Never by <code>G_reference_z</code> or <code>G_t</code> alone: a shared baseline can give a large <code>t</code> even when
+  the model never called the gene. Rows with a blank <code>G_z</code> are unranked and listed last.</li>
+<li><strong>When many rows are baseline-only, compare call frequency and residual instead.</strong> This is
+  common at 1,024 tokens. Baseline-only rows all carry the same value with no spread, which gives
+  them a large <code>t</code>; standardized against them, the called rows' z-scores are shifted and can be
+  negative even for a gene called up. <code>scripts/analyze_screen.py</code> switches to ranking by residual
+  when more than a quarter of the rows are baseline-only.</li>
+<li><strong>Mind the size.</strong> Log-fold changes are natural logs: 0.06 is about a 6% change, and residuals
+  of a few hundredths are small. A gene the model never calls needs longer outputs
+  (<code>--max-new-tokens 8192</code>) before it can be ranked.</li>
 <li>A z-score ranks a perturbation <strong>relative to the rest of this screen</strong>. These are consistency
   scores, not tests of statistical significance.</li>
 <li>Check <code>G_frac_up</code> / <code>G_frac_down</code> and <code>G_mean_residual</code> for every hit. A strong candidate is
