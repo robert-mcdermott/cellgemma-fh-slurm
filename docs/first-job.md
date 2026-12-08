@@ -5,7 +5,7 @@ This page submits one prediction as an unattended batch job, so you can see the 
 
 ## Submit it
 
-From your clone, on a login node:
+From your clone, on maestro:
 
 ```bash
 cd ~/cellgemma-fh-slurm

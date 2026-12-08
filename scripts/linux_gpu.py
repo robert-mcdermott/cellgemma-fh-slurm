@@ -6,8 +6,8 @@
     python scripts/linux_gpu.py verify    first predictions on the GPU and a vLLM server smoke test
 
 On the cluster, slurm/setup.sh runs setup with the folders from slurm/env.sh. setup needs
-internet access but no GPU, so it runs on a login node. check and verify need a GPU (a
-chorus node). setup lists what it will install and download and asks first (--yes skips the
+internet access but no GPU, so it runs on maestro or another login node. check and verify need
+a GPU (maestro, or a chorus node). setup lists what it will install and download and asks first (--yes skips the
 question). Running it again only does what is missing. See docs/setup.md and docs/check-gpu.md.
 """
 
@@ -87,19 +87,29 @@ def version_tuple(text):
     return tuple(parts)
 
 
+GPU_QUERY = "index,name,memory.total,memory.used,compute_cap,driver_version"
+
+
 def parse_gpus(text):
-    """Parse nvidia-smi --query-gpu=index,name,memory.total,compute_cap,driver_version (csv, no units)."""
+    """Parse nvidia-smi --query-gpu=GPU_QUERY --format=csv,noheader,nounits (memory.used optional)."""
     gpus = []
     for line in text.strip().splitlines():
         parts = [p.strip() for p in line.split(",")]
-        if len(parts) != 5:
+        if len(parts) == 5:
+            parts.insert(3, "0")
+        if len(parts) != 6:
             continue
-        index, name, memory, compute, driver = parts
+        index, name, memory, used, compute, driver = parts
         try:
-            gpus.append({"index": int(index), "name": name, "memory_mib": int(float(memory)),
-                         "compute": version_tuple(compute)[:2], "driver": driver})
+            gpu = {"index": int(index), "name": name, "memory_mib": int(float(memory)),
+                   "compute": version_tuple(compute)[:2], "driver": driver}
         except ValueError:
             continue
+        try:
+            gpu["memory_used_mib"] = int(float(used))
+        except ValueError:  # "[N/A]", for example on MIG partitions
+            gpu["memory_used_mib"] = 0
+        gpus.append(gpu)
     return gpus
 
 
@@ -108,8 +118,7 @@ def query_gpus():
     if not exe:
         return []
     try:
-        out = subprocess.run([exe, "--query-gpu=index,name,memory.total,compute_cap,driver_version",
-                              "--format=csv,noheader,nounits"],
+        out = subprocess.run([exe, f"--query-gpu={GPU_QUERY}", "--format=csv,noheader,nounits"],
                              capture_output=True, text=True, check=True, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return []
@@ -193,7 +202,8 @@ def check(venv, model_dir, engine="both"):
             problem = gpu_problem(g)
             usable |= problem is None
             report(problem is None, f"GPU {g['index']}: {g['name']}, {g['memory_mib'] / 1024:.0f} GiB, "
-                   f"compute capability {'.'.join(map(str, g['compute']))}", problem or "")
+                   f"compute capability {'.'.join(map(str, g['compute']))}, "
+                   f"{g['memory_used_mib'] / 1024:.1f} GiB in use", problem or "")
         ok &= usable
     need_env = 0 if os.access(str(venv / "bin/python"), os.X_OK) else ENV_SIZE[engine]
     need_model = 0 if has_weights(model_dir) and has_helpers(model_dir) else MODEL_SIZE
@@ -337,8 +347,9 @@ def gpu_env(venv, model_dir, gpus):
     env.setdefault("VLLM_NO_USAGE_STATS", "1")
     env.setdefault("DO_NOT_TRACK", "1")
     if "CUDA_VISIBLE_DEVICES" not in os.environ:  # SLURM sets it for allocated GPUs
-        first = next(g for g in gpus if gpu_problem(g) is None)
-        env.update(CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=str(first["index"]))
+        # On a shared node (a workstation or a head node), use the suitable GPU with the least memory in use.
+        idle = min((g for g in gpus if gpu_problem(g) is None), key=lambda g: (g["memory_used_mib"], g["index"]))
+        env.update(CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=str(idle["index"]))
     return env
 
 

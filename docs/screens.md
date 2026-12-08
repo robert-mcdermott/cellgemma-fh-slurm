@@ -1,7 +1,7 @@
 # Batch screens
 
 A screen is a CSV of perturbations run against one control cell. `slurm/submit_screen.sh` runs
-the whole batch workflow with one command on a login node:
+the whole batch workflow with one command on maestro:
 
 1. **Checks** the CSV, decoder, control cell and readout genes without a GPU, so mistakes fail
    in seconds instead of after hours in the queue. It refuses rows whose type does not match the
@@ -11,7 +11,7 @@ the whole batch workflow with one command on a login node:
 4. **Submits a merge job** on a CPU node that waits for the whole array. It merges only when
    every shard is complete, then writes the ranked `merged/summary.csv`.
 
-Every command on this page runs on a login node with the environment loaded:
+Every command on this page runs on maestro with the environment loaded:
 
 ```bash
 cd ~/cellgemma-fh-slurm

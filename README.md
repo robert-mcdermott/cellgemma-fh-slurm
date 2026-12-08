@@ -37,7 +37,8 @@ Reference: [commands](docs/reference.md), [troubleshooting](docs/troubleshooting
 
 ## Quick start
 
-Replace `lastname_f` with your lab's folder name.
+Run these on maestro, the head node for the GPU nodes (`ssh maestro`). Replace `lastname_f`
+with your lab's folder name.
 
 ```bash
 git clone https://github.com/robert-mcdermott/cellgemma-fh-slurm.git ~/cellgemma-fh-slurm

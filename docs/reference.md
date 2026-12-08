@@ -25,15 +25,15 @@ Functions: `cellgemma_activate` (activate the environment and use this checkout'
 
 | Script | Runs on | What it does |
 |---|---|---|
-| `setup.sh [--yes]` | login node or CPU job | installs the environment and downloads the model ([setup](setup.md)) |
-| `submit_screen.sh` | login node | checks, shards and submits a screen with its merge job; `--resume RUN_DIR` resubmits unfinished tasks |
+| `setup.sh [--yes]` | maestro or a CPU job | installs the environment and downloads the model ([setup](setup.md)) |
+| `submit_screen.sh` | maestro | checks, shards and submits a screen with its merge job; `--resume RUN_DIR` resubmits unfinished tasks |
 | `screen_task.sbatch RUN_DIR` | `chorus`, 1 L40S, 8 CPUs, 24 h | one shard of a screen (submitted as an array) |
 | `merge_screen.sbatch RUN_DIR` | `campus-new`, 2 CPUs, 2 h | merges a finished screen into `RUN_DIR/merged` |
 | `predict_one.sbatch` | `chorus`, 1 L40S, 1 h | one prediction to JSON; copy and edit for your own |
 | `preprocess_control.sbatch` | `campus-new`, 4 CPUs, 2 h | builds a control profile from an `.h5ad` (settings in environment variables) |
 | `jupyter.sbatch` | `chorus`, 1 L40S, 4 h | JupyterLab on the node ([interactive](interactive.md)) |
 | `vllm_server.sbatch` | `chorus`, 1 L40S, 8 h | vLLM's API server on the node |
-| `build_apptainer.sh PATH.sif` | login node | pulls the vLLM container image (optional) |
+| `build_apptainer.sh PATH.sif` | maestro | pulls the vLLM container image (optional) |
 
 Change a job's resources on the command line, which overrides the script's `#SBATCH` lines, for
 example `sbatch --time=08:00:00 slurm/predict_one.sbatch`.

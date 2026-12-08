@@ -31,7 +31,7 @@ the GPU check writes a report folder, and every batch job writes a log (screens 
 | CUDA out of memory | another process shares the GPU, or `--gpu-memory-utilization` is too high; jobs here request a whole L40S, so check that nothing else runs in the job |
 | empty output, or `Backend returned no valid signed genes` | the model ran in FP16 or with a wrong prompt wrapper. The toolkit always uses BF16; run `python scripts/linux_gpu.py verify` to find which part fails |
 | first job on a node is slow to start | vLLM compiles GPU kernels on first start (a few minutes). Expected |
-| `module` conflicts or odd library errors | run `module purge` before submitting; the scripts need no modules |
+| `module` conflicts or odd library errors | submit from maestro, or run `module purge` before submitting from rhino; the scripts need no modules |
 
 ## Screens
 

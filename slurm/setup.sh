@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup, as a regular user (no root, no administrator help). Run it on a login node,
+# One-time setup, as a regular user (no root, no administrator help). Run it on maestro,
 # or in a short CPU job if downloads are not allowed there. Needs internet access but no GPU.
 #   1. A Python 3.12 environment at $CELLGEMMA_VENV with vLLM, Transformers and cellgemma_kit,
 #      installed from the pinned versions in requirements/linux-cuda13-py312.txt.

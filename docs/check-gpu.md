@@ -1,8 +1,23 @@
 # Check the GPU node
 
-Before your first batch job, confirm that the environment works on a `chorus` GPU node. You do
-this once per environment, and again after an update or if jobs start failing. It takes about
-15 minutes.
+Before your first batch job, confirm that the environment works on an L40S. You do this once
+per environment, and again after an update or if jobs start failing. It takes about 15 minutes.
+
+**Quick requirements check on maestro.** maestro has the same operating system and L40S GPUs as
+the `chorus` nodes, so `check` (step 2) gives a meaningful answer there without waiting for an
+allocation:
+
+```bash
+ssh maestro
+cd ~/cellgemma-fh-slurm && source slurm/env.sh && cellgemma_activate
+python scripts/linux_gpu.py check
+```
+
+For the full verification (step 3), which loads the model and holds most of a GPU's memory for
+several minutes, get a `chorus` allocation as below. That also proves the batch jobs' nodes
+work. You can run it on maestro instead if Scientific Computing allows interactive GPU work
+there and `nvidia-smi` shows an idle GPU: `verify` picks the suitable GPU with the least memory
+in use.
 
 ## 1. Get an interactive session on an L40S
 
@@ -22,13 +37,13 @@ source slurm/env.sh && cellgemma_activate
 python scripts/linux_gpu.py check
 ```
 
-Example output (the cluster's versions may differ):
+Example output (maestro's driver in December 2026; other values will differ):
 
 ```
 Checking this machine:
   OK  Linux x86_64, glibc 2.35
-  OK  NVIDIA driver 580.95.05
-  OK  GPU 0: NVIDIA L40S, 45 GiB, compute capability 8.9
+  OK  NVIDIA driver 595.91.07
+  OK  GPU 0: NVIDIA L40S, 45 GiB, compute capability 8.9, 0.0 GiB in use
   OK  Disk for the environment: 2400 GB free at /fh/fast/lastname_f/cellgemma/envs/cellgemma (ready)
   OK  Disk for the model: 2400 GB free at /fh/fast/lastname_f/cellgemma/models/cellgemma-e4b (ready)
   --  uv: not found. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -42,6 +57,9 @@ problem:
 | `NO  NVIDIA driver ... (R580 or newer is required ...)` | the node's driver is too old for the installed packages. Users cannot fix this; tell Scientific Computing (see [Before you start](before-you-start.md#what-only-administrators-control)) |
 | `NO  GPU 0: NVIDIA GeForce ... (needs compute capability 8.0+ ...)` | the session is not on a `chorus` node. Exit and request `--partition=chorus --gpus=l40s:1` |
 | `NO  nvidia-smi reported no usable GPU` | the session has no GPU allocated |
+
+The driver must be R580 or newer. maestro reported driver 595.91.07 (CUDA 13.2) in December 2026,
+which is compatible; the check confirms the same for the node you are on.
 
 ## 3. Run the verification
 

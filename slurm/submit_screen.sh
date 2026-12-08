@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Submit a CellGemma screen to SLURM in one step: check the CSV, split it into shards, submit
 # an array job (one GPU per task) and a merge job that runs when the array finishes.
-# Run it on a login node; it needs the environment from slurm/setup.sh but no GPU.
+# Run it on maestro (or another login node); it needs the environment from slurm/setup.sh but no GPU.
 #
 #   slurm/submit_screen.sh --csv screen.csv --out /path/to/runs/screen1 \
 #       --shards 8 --decoder tahoe --replicates 10 --readout "CD274 B2M"

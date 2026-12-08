@@ -1,6 +1,6 @@
 # Worked examples
 
-Complete examples, from one drug to a genome-wide screen. Each is submitted from a login node and
+Complete examples, from one drug to a genome-wide screen. Each is submitted from maestro and
 needs no GPU until it runs. Do the [setup](setup.md) and [GPU check](check-gpu.md) first. In
 each new login shell:
 

@@ -293,3 +293,18 @@ def test_server_check_starts_and_stops_the_server(tmp_path, monkeypatch):
     with pytest.raises(ProcessLookupError):
         import os
         os.kill(pid, 0)
+
+
+def test_maestro_head_node_and_busy_gpus(linux, tmp_path, monkeypatch, capsys):
+    """maestro's nvidia-smi (December 2026): driver 595.91.07, CUDA 13.2, two L40S GPUs."""
+    maestro = lg.parse_gpus("0, NVIDIA L40S, 46068, 0, 8.9, 595.91.07\n1, NVIDIA L40S, 46068, 0, 8.9, 595.91.07\n")
+    monkeypatch.setattr(lg, "query_gpus", lambda: maestro)
+    assert lg.check(tmp_path / "venv", tmp_path / "model")
+    out = capsys.readouterr().out
+    assert "OK  NVIDIA driver 595.91.07" in out and "0.0 GiB in use" in out
+    busy = lg.parse_gpus("0, NVIDIA L40S, 46068, 41000, 8.9, 595.91.07\n1, NVIDIA L40S, 46068, 0, 8.9, 595.91.07")
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    assert lg.gpu_env(tmp_path / "venv", tmp_path / "model", busy)["CUDA_VISIBLE_DEVICES"] == "1"
+    assert lg.gpu_env(tmp_path / "venv", tmp_path / "model", maestro)["CUDA_VISIBLE_DEVICES"] == "0"
+    mig = lg.parse_gpus("0, NVIDIA L40S, 46068, [N/A], 8.9, 595.91.07")
+    assert mig[0]["memory_used_mib"] == 0 and lg.gpu_problem(mig[0]) is None

@@ -2,7 +2,7 @@
 # Run a personal or lab CellGemma API server on one GPU node for the length of the job.
 #
 #   sbatch slurm/vllm_server.sbatch
-#   See docs/interactive.md for SSH access through the login node.
+#   See docs/interactive.md for how to connect.
 #
 #SBATCH --job-name=cellgemma-vllm
 #SBATCH --partition=chorus

@@ -47,7 +47,7 @@ H5AD=/fh/fast/lastname_f/data/a549_screen.h5ad DECODER=tahoe \
 Large files need memory. Memory is not scheduled on the cluster, so request CPUs as a proxy,
 about one per 4 GB: `sbatch --cpus-per-task=8 ...` for about 32 GB.
 
-For small files you can run the same thing directly in a shell on a login node or an
+For small files you can run the same thing directly in a shell on maestro or an
 interactive session:
 
 ```bash

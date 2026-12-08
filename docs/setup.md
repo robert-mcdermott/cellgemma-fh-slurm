@@ -1,7 +1,7 @@
 # One-time setup
 
 Setup installs a Python environment with vLLM, Transformers and the CellGemma toolkit, and
-downloads the model. It runs as your own user on a login node and needs no GPU. Plan on about
+downloads the model. It runs as your own user on maestro and needs no GPU. Plan on about
 half an hour, most of it downloading.
 
 **Lab members:** if someone in your lab has already done this, skip to
@@ -10,7 +10,7 @@ half an hour, most of it downloading.
 ## 1. Log in and get the repository
 
 ```bash
-ssh rhino                      # or your usual way onto a Fred Hutch login node
+ssh maestro                    # the head node for the chorus GPU nodes
 git clone https://github.com/robert-mcdermott/cellgemma-fh-slurm.git ~/cellgemma-fh-slurm
 cd ~/cellgemma-fh-slurm
 ```
@@ -65,9 +65,10 @@ Type `y`. Setup then:
 3. makes the files you created readable by others who can reach the folder, so your lab can
    share them.
 
-uv's Python and its download cache go next to the environment, not into your home folder. The
-login nodes run an older operating system than the GPU nodes; setup installs a standalone
-Python and the package builds the GPU nodes need, so that difference does not matter.
+uv's Python and its download cache go next to the environment, not into your home folder.
+maestro runs the same operating system as the GPU nodes. Setup also works from rhino, whose
+operating system is older: it installs a standalone Python and the package builds the GPU nodes
+need, so that difference does not matter.
 
 Running `bash slurm/setup.sh` again is safe: it does only what is missing and says
 `Everything is already set up.` when nothing is. If a download is interrupted, run it again and
@@ -75,7 +76,7 @@ it resumes.
 
 ### Run setup as a batch job instead
 
-If downloads are not allowed on the login node, or you want to log off while it runs, submit
+If downloads are not allowed on maestro, or you want to log off while it runs, submit
 setup as a CPU job. `--yes` approves the steps, because a batch job has no terminal to ask:
 
 ```bash

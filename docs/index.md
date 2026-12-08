@@ -1,8 +1,8 @@
 # CellGemma on the Fred Hutch cluster
 
 This guide shows Fred Hutch researchers how to run Google DeepMind's **CellGemma** as batch
-jobs on the Fred Hutch SLURM cluster (gizmo). You submit work from a login node, log off, and
-collect the results later. Everything runs under your own account. You need no root access,
+jobs on the Fred Hutch SLURM cluster (gizmo). You submit work from maestro, the head node for
+the cluster's L40S GPU nodes, log off, and collect the results later. Everything runs under your own account. You need no root access,
 no software installed by administrators, and no service run on your behalf.
 
 > **Research use only.** CellGemma predictions are hypotheses that need laboratory
@@ -26,7 +26,7 @@ batch workflow runs screens like that across the cluster's GPUs. See
 
 ```mermaid
 flowchart LR
-    A["Login node (rhino)<br/>slurm/setup.sh: environment + model, once<br/>slurm/submit_screen.sh: check, shard, submit"] --> B["chorus partition (harmony nodes)<br/>array job: one NVIDIA L40S per task<br/>vLLM runs CellGemma in the job"]
+    A["maestro (head node, same OS as the GPU nodes)<br/>slurm/setup.sh: environment + model, once<br/>slurm/submit_screen.sh: check, shard, submit"] --> B["chorus partition (harmony nodes)<br/>array job: one NVIDIA L40S per task<br/>vLLM runs CellGemma in the job"]
     B --> C["campus-new partition<br/>merge job: combine shards,<br/>rank perturbations"]
     C --> D["Your lab folder<br/>merged/summary.csv<br/>vectors, provenance, logs"]
 ```
@@ -42,7 +42,7 @@ These are the commands for someone who has done this before. The full walk-throu
 in the next pages. Replace `lastname_f` with your lab's folder name.
 
 ```bash
-# 1. On a login node: get the scripts and point them at your lab storage
+# 1. On maestro (ssh maestro): get the scripts and point them at your lab storage
 git clone https://github.com/robert-mcdermott/cellgemma-fh-slurm.git ~/cellgemma-fh-slurm
 cd ~/cellgemma-fh-slurm
 export CELLGEMMA_VENV=/fh/fast/lastname_f/cellgemma/envs/cellgemma

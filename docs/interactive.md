@@ -39,7 +39,7 @@ The repository's notebooks run here: `01_quickstart`, `02_virtual_drug_screen` a
 ### Allowed only if you can SSH to the node
 
 Jupyter listens on the compute node's private loopback address. You reach it with an SSH tunnel
-through rhino to the node running your job. Ask Scientific Computing whether SSH to a node
+through maestro to the node running your job. Ask Scientific Computing whether SSH to a node
 running your job is permitted. If it is not, use the shell above or batch jobs. Never make the
 server listen on the cluster network.
 
@@ -62,7 +62,7 @@ cat ~/cellgemma-jupyter-JOBID.info
 In a terminal on your laptop (on campus or on the VPN):
 
 ```bash
-read -rp 'Your rhino login (for example you@rhino): ' jump
+read -rp 'Your maestro login (for example you@maestro): ' jump
 read -rp 'You at the compute node (for example you@harmony3, CELLGEMMA_NODE): ' target
 read -rp 'CELLGEMMA_PORT from the info file: ' port
 ssh -N -o ExitOnForwardFailure=yes -J "$jump" -L "127.0.0.1:18888:127.0.0.1:$port" "$target"
