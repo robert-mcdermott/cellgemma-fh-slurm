@@ -74,8 +74,10 @@ docs/               the guide (also builds as a website with mkdocs.yml)
 
 ## Status
 
-The scripts and pinned packages have been tested without a GPU: unit tests with simulated GPUs,
-end-to-end runs of the submit, merge and resume workflow under a simulated `sbatch`, and a
-dependency resolution for the cluster's Linux nodes. Run the [GPU check](docs/check-gpu.md) and
-a pilot screen before relying on large runs, and report problems with the details listed in
+On 7 December 2026 the [GPU check](docs/check-gpu.md) passed on a `chorus` L40S (harmony06,
+driver 595.91.07): PyTorch with BF16, the Transformers reference path, vLLM's in-process engine
+that batch jobs use, and the vLLM server smoke test. Both engines recovered all eight known
+HDAC-inhibitor response genes in Google's reference example. The submit, merge and resume
+workflow has been tested end to end under a simulated `sbatch`; run a pilot screen before
+relying on large runs, and report problems with the details listed in
 [troubleshooting](docs/troubleshooting.md#getting-help).

@@ -1,5 +1,5 @@
 # Resolved for Linux x86_64 and aarch64 (manylinux_2_28, glibc 2.28+), CPython 3.12.
-# CUDA 13 wheels: needs NVIDIA driver R580 or newer. Not yet validated on a GPU.
+# CUDA 13 wheels: needs NVIDIA driver R580 or newer. Verified on an L40S (harmony06, driver 595.91.07), Dec 2026.
 # Inputs: vllm==0.34.0 and cellgemma-kit[hf,notebook,preprocess]. See docs/about.md (maintenance).
 # Regenerate: put both requirements in linux.in (the toolkit as 'cellgemma-kit[...] @ file://<repo>'), then
 #   uv pip compile linux.in --python-version 3.12 --python-platform x86_64-manylinux_2_28 --no-emit-package cellgemma-kit

@@ -21,8 +21,10 @@
 * Decoders are tied to their assay and dataset; new assays need a retrained decoder.
 * Accuracy falls as questions move away from the training data. There are no independent
   benchmarks yet.
-* The batch workflow and GPU checks have been tested with simulated GPUs and a simulated
-  `sbatch`. Run the [GPU check](check-gpu.md) and a pilot before relying on a large screen.
+* The GPU check passed on a `chorus` L40S (harmony06) in December 2026. The batch screen
+  workflow has been tested end to end only under a simulated `sbatch` so far: run a pilot before
+  relying on a large screen. Screen sizes in this guide use a planning throughput until a
+  pilot measures the real one.
 
 ## What is pinned
 
@@ -96,6 +98,12 @@ Keep the comment header of `requirements/linux-cuda13-py312.txt`, replace the re
 `new.txt`, update `VLLM_VERSION` in `scripts/linux_gpu.py`, check the CUDA version the new
 packages need against the cluster's driver, and run the GPU check on a `chorus` node before
 announcing the update.
+
+The resolved set mixes CUDA releases: PyTorch's runtime and headers are 13.0, while a vLLM
+dependency pulls in `nvcc` 13.5. Nothing here compiles with `nvcc`, because the toolkit, `slurm/env.sh`
+and the server script set `VLLM_USE_FLASHINFER_SAMPLER=0` (FlashInfer's sampler would compile CUDA
+code at startup and fails with "CUDA compiler and CUDA toolkit headers are incompatible"). Keep that
+setting unless a future package set aligns the two.
 
 ### Build and publish the website
 
