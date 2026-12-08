@@ -1,0 +1,216 @@
+"""SLURM batch workflow: screen checks and status, and the submit, merge and resume scripts.
+
+The script tests run the real bash scripts and the cellgemma CLI with the mock backend under
+a fake ``sbatch`` that runs each job at submission. They need the model helper files
+(CELLGEMMA_MODEL_DIR) but no GPU and no SLURM installation.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from cellgemma_kit import cli
+from cellgemma_kit.hub import AssetStore
+from cellgemma_kit.screen import screen_status, shard_csv
+
+ROOT = Path(__file__).resolve().parents[1]
+SUBMIT = ROOT / "slurm/submit_screen.sh"
+
+FAKE_SBATCH = r"""#!/bin/bash
+# Fake sbatch: runs the job script at submission, array tasks one after another.
+set -u
+state="$FAKE_SLURM_DIR"
+n=$(( $(cat "$state/next" 2>/dev/null || echo 100) + 1 )); echo "$n" > "$state/next"
+echo "$*" >> "$state/sbatch.log"
+array="" output="slurm-%j.out"
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --array=*) array="${1#--array=}" ;;
+    --output=*) output="${1#--output=}" ;;
+    --export=*) e="${1#--export=}"; e="${e#ALL}"; e="${e#,}"; if [ -n "$e" ]; then export "$e"; fi ;;
+    --*) ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+script="${args[0]}"
+export SLURM_SUBMIT_DIR="$PWD" SLURM_JOB_ID="$n"
+run() {
+  local out="${output//%A/$n}"; out="${out//%a/$1}"; out="${out//%j/$n}"
+  if [ -n "$1" ]; then export SLURM_ARRAY_TASK_ID="$1"; else unset SLURM_ARRAY_TASK_ID; fi
+  bash "$script" "${args[@]:1}" > "$out" 2>&1 || echo "$n ${1:-job} failed" >> "$state/failed"
+}
+if [ -n "$array" ]; then
+  for part in ${array//,/ }; do
+    for ((i = ${part%-*}; i <= ${part#*-}; i++)); do
+      case ",${FAKE_SKIP_TASKS:-}," in *",$i,"*) continue ;; esac
+      run "$i"
+    done
+  done
+else
+  run ""
+fi
+echo "$n"
+"""
+FAKE_SQUEUE = """#!/bin/bash
+cat "$FAKE_SLURM_DIR/active" 2>/dev/null || true
+"""
+
+
+# --------------------------------------------------------------- unit tests
+def test_screen_status_reports_each_task(tmp_path):
+    csv = tmp_path / "screen.csv"
+    csv.write_text("id,type,genes\n" + "".join(f"kd{i},knockdown,GENE00{i}\n" for i in range(5)))
+    shard_csv(csv, 2, tmp_path / "run/shards")  # 3 rows and 2 rows
+    with pytest.raises(ValueError, match="No shards"):
+        screen_status(tmp_path)
+    (tmp_path / "run/out_000").mkdir(parents=True)
+    (tmp_path / "run/out_000/rows.jsonl").write_text('{"id": "kd0"}\n{"id": "kd2"}\n{"id": "kd4"}\n')
+    (tmp_path / "run/out_001").mkdir()
+    (tmp_path / "run/out_001/rows.jsonl").write_text('{"id": "kd1"}\n')
+    status = screen_status(tmp_path / "run")
+    assert [t["state"] for t in status["tasks"]] == ["done", "partial"]
+    assert status["incomplete"] == [1] and not status["complete"] and (status["done"], status["expected"]) == (4, 5)
+    (tmp_path / "run/out_001/rows.jsonl").write_text('{"id": "kd1"}\n{"id": "kd3"}\n')
+    assert screen_status(tmp_path / "run")["complete"]
+
+
+def test_screen_check_validates_without_a_model(store, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(AssetStore, "from_env", classmethod(lambda cls: store))
+    csv = tmp_path / "kd.csv"
+    csv.write_text("id,type,genes\nkd1,knockdown,GENE001\nkd2,knockdown,GENE002+GENE003\n")
+    base = ["screen", "--check", "--perturbations", str(csv), "--replicates", "2", "--max-new-tokens", "64"]
+    with pytest.raises(SystemExit, match="expects drug perturbations, but the CSV has 2 knockdown"):
+        cli.main(base)
+    cli.main([*base, "--allow-decoder-mismatch", "--readout", "gene005"])
+    assert "Screen check passed: 2 perturbations" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="Readout genes not in the tahoe gene list"):
+        cli.main([*base, "--allow-decoder-mismatch", "--readout", "NOTAGENE"])
+    csv.write_text("id,type,genes\nkd1,knockdown,GENE001\nkd1,knockdown,GENE002\n")
+    with pytest.raises(SystemExit, match="Duplicate perturbation ids"):
+        cli.main([*base, "--allow-decoder-mismatch"])
+    csv.write_text("id,type,genes\nkd1,knockdown,GENE001\nkd2,knockdown,NOTAGENE\n")
+    with pytest.raises(SystemExit, match="line 3 \\(id kd2\\)"):
+        cli.main([*base, "--allow-decoder-mismatch"])
+    with pytest.raises(SystemExit, match="--out is required"):
+        cli.main(["screen", "--perturbations", str(csv), "--backend", "mock"])
+
+
+# ------------------------------------------------------------- script tests
+@pytest.fixture
+def slurm(tmp_path):
+    model_dir = os.environ.get("CELLGEMMA_MODEL_DIR")
+    if not model_dir:
+        pytest.skip("set CELLGEMMA_MODEL_DIR to the model helper files")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for name, text in (("sbatch", FAKE_SBATCH), ("squeue", FAKE_SQUEUE)):
+        (bin_dir / name).write_text(text)
+        (bin_dir / name).chmod(0o755)
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_SLURM_DIR": str(tmp_path),
+           "CELLGEMMA_VENV": str(Path(sys.executable).parents[1]), "CELLGEMMA_SIF": "",
+           "CELLGEMMA_MODEL_DIR": str(Path(model_dir).resolve()), "TMPDIR": str(tmp_path),
+           "USER": os.environ.get("USER", "tester")}
+    env.pop("CELLGEMMA_REPO", None)
+
+    def submit(*args, **extra):
+        return subprocess.run(["bash", str(SUBMIT), *map(str, args)], cwd=tmp_path, env={**env, **extra},
+                              capture_output=True, text=True)
+    return tmp_path, submit
+
+
+def rows(path):
+    return [line for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+def test_submit_runs_shards_then_merges(slurm):
+    tmp, submit = slurm
+    run = tmp / "runs/drugs"
+    result = submit("--csv", ROOT / "examples/screens/drug_screen_example.csv", "--out", run, "--shards", 3,
+                    "--replicates", 2, "--max-new-tokens", 64, "--readout", "CD274 B2M", "--backend", "mock",
+                    SBATCH_ARGS="--account=lab --mail-type=END")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Screen check passed: 14 perturbations" in result.stdout
+    assert not (tmp / "failed").exists(), (tmp / "failed").read_text()
+    log = (tmp / "sbatch.log").read_text().splitlines()
+    assert "--array=0-2" in log[0] and "--account=lab" in log[0] and "screen_task.sbatch" in log[0]
+    assert "--dependency=afterany:101" in log[1] and "merge_screen.sbatch" in log[1]
+    summary = rows(run / "merged/summary.csv")
+    assert len(summary) == 15 and summary[0].startswith("id,") and "CD274_z" in summary[0]
+    seeds = [json.loads((run / f"out_{i:03d}/provenance.json").read_text())["sampling"]["seed"] for i in range(3)]
+    assert seeds == [1000, 1001, 1002]
+    assert "BACKEND=mock" in (run / "run.env").read_text()
+    assert "array=101 tasks=0-2 merge=102" in (run / "jobs.log").read_text()
+    again = submit("--resume", run)
+    assert again.returncode == 0 and "done and merged" in again.stdout
+    assert len((tmp / "sbatch.log").read_text().splitlines()) == 2
+    taken = submit("--csv", ROOT / "examples/screens/drug_screen_example.csv", "--out", run, "--backend", "mock")
+    assert taken.returncode and "already exists" in taken.stderr
+
+
+def test_resume_reruns_only_unfinished_tasks(slurm):
+    tmp, submit = slurm
+    run = tmp / "runs/kd"
+    first = submit("--csv", ROOT / "examples/screens/k562_knockdown_example.csv", "--out", run, "--shards", 4,
+                   "--decoder", "k562", "--replicates", 1, "--max-new-tokens", 32, "--readout", "GYPB",
+                   "--backend", "mock", FAKE_SKIP_TASKS="1,3")
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert not (run / "merged").exists() and "102 job failed" in (tmp / "failed").read_text()
+    merge_log = next((run / "logs").glob("merge-*.out")).read_text()
+    assert "Not merging" in merge_log and "submit_screen.sh --resume" in merge_log
+    (tmp / "active").write_text("101\n")
+    busy = submit("--resume", run)
+    assert busy.returncode and "still queued or running" in busy.stderr
+    (tmp / "active").unlink()
+    resumed = submit("--resume", run)
+    assert resumed.returncode == 0, resumed.stdout + resumed.stderr
+    assert "Resubmitting unfinished task(s) 1,3" in resumed.stdout
+    assert "--array=1,3" in (tmp / "sbatch.log").read_text().splitlines()[2]
+    assert len(rows(run / "merged/summary.csv")) == 23
+
+
+def test_dry_run_prepares_without_submitting_and_bad_csv_stops_early(slurm):
+    tmp, submit = slurm
+    run = tmp / "runs/dry"
+    dry = submit("--csv", ROOT / "examples/screens/dose_response_example.csv", "--out", run, "--shards", 2,
+                 "--backend", "mock", "--replicates", 1, "--max-new-tokens", 32, "--dry-run")
+    assert dry.returncode == 0, dry.stdout + dry.stderr
+    assert "screen_task.sbatch" in dry.stderr and not (tmp / "sbatch.log").exists()
+    assert sorted(p.name for p in (run / "shards").iterdir()) == ["shard_000.csv", "shard_001.csv"]
+    later = submit("--resume", run)
+    assert later.returncode == 0 and "--array=0,1" in (tmp / "sbatch.log").read_text()
+    assert (run / "merged/summary.csv").exists()
+    wrong = submit("--csv", ROOT / "examples/screens/k562_knockdown_example.csv", "--out", tmp / "runs/wrong",
+                   "--backend", "mock")
+    assert wrong.returncode and "expects drug perturbations" in wrong.stderr
+    assert not (tmp / "runs/wrong").exists()
+
+
+def test_shared_environment_runs_each_users_checkout(tmp_path):
+    """A lab member's own checkout supplies cellgemma_kit even through someone else's environment."""
+    checkout = tmp_path / "member/cellgemma-fh-slurm"
+    (checkout / "slurm").mkdir(parents=True)
+    (checkout / "slurm/env.sh").write_text((ROOT / "slurm/env.sh").read_text())
+    (checkout / "src/cellgemma_kit").mkdir(parents=True)
+    (checkout / "src/cellgemma_kit/__init__.py").write_text("")
+    script = (f"set -euo pipefail; source {checkout}/slurm/env.sh; cellgemma_activate; "
+              "python -c 'import cellgemma_kit; print(cellgemma_kit.__file__)'; "
+              'echo "stats=$VLLM_NO_USAGE_STATS"')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CELLGEMMA_", "PYTHONPATH"))}
+    env.update(CELLGEMMA_VENV=str(Path(sys.executable).parents[1]), TMPDIR=str(tmp_path))
+    out = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, check=True).stdout
+    assert out.splitlines() == [str(checkout / "src/cellgemma_kit/__init__.py"), "stats=1"]
+
+
+def test_setup_refuses_placeholder_paths(tmp_path):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CELLGEMMA_")}
+    result = subprocess.run(["bash", str(ROOT / "slurm/setup.sh"), "--yes"], env=env,
+                            capture_output=True, text=True, cwd=tmp_path)
+    assert result.returncode == 1 and "Set CELLGEMMA_VENV to a folder you can write" in result.stderr

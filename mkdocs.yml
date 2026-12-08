@@ -1,0 +1,61 @@
+site_name: CellGemma on the Fred Hutch cluster
+site_description: Run Google DeepMind's CellGemma as batch jobs on Fred Hutch's SLURM cluster, as a regular user.
+repo_url: https://github.com/robert-mcdermott/cellgemma-fh-slurm
+repo_name: cellgemma-fh-slurm
+edit_uri: blob/main/docs/
+copyright: Research use only. CellGemma predictions are hypotheses that need laboratory validation.
+
+theme:
+  name: material
+  font: false            # brand fonts or approved fallbacks from the stylesheet; no Google Fonts requests
+  logo: assets/fredhutch-primary-reverse-white.png
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  features:
+    - navigation.footer
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - stylesheets/fredhutch.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Overview: index.md
+  - Before you start: before-you-start.md
+  - CellGemma concepts: concepts.md
+  - One-time setup: setup.md
+  - Check the GPU node: check-gpu.md
+  - Your first batch job: first-job.md
+  - Batch screens: screens.md
+  - Reading the results: results.md
+  - Your own control cells: own-cells.md
+  - Interactive work: interactive.md
+  - Worked examples: examples.md
+  - Reference:
+      - Command reference: reference.md
+      - Troubleshooting: troubleshooting.md
+      - Limits, sources and maintenance: about.md

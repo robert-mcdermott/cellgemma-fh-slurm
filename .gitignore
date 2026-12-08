@@ -1,0 +1,20 @@
+# model weights, environments and caches
+/models/
+.venv/
+uv-cache*/
+# outputs (your runs belong on lab storage, not in the checkout)
+results/
+/runs/
+/screens/
+*.out
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# website build
+site/
+# local settings and secrets
+.env
+.DS_Store
+.docs-venv/
