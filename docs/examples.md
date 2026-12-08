@@ -37,8 +37,13 @@ cellgemma screen-status $RUNS/drugs
 python scripts/analyze_screen.py $RUNS/drugs --top 5
 ```
 
-`merged/summary.csv` ranks the drugs by their effect on CD274 (PD-L1) relative to the rest of the
-screen. To see whether drugs with the same mechanism look alike, load the residual vectors with
+`scripts/analyze_screen.py` shows, for CD274 (PD-L1) and B2M, which drugs' samples called the gene
+and how they rank. In the first cluster run (December 2026) the model never wrote CD274 within
+1,024 tokens for any drug. It called B2M up for four drugs (Erlotinib, Decitabine, Dasatinib and
+Trametinib), but their residuals were within 0.02 of the shared baseline: no strong drug-specific
+change at this output length. To probe genes outside the top ~512, rerun with
+`--max-new-tokens 8192`. To see whether drugs with the same mechanism look alike, load the residual
+vectors with
 `cellgemma_kit.screen.load_vectors("$RUNS/drugs/merged", field="mean_residual")`; the heatmap and
 similarity cells of `notebooks/02_virtual_drug_screen.ipynb` show one way to plot them.
 

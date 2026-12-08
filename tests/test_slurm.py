@@ -21,6 +21,7 @@ from cellgemma_kit.screen import screen_status, shard_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBMIT = ROOT / "slurm/submit_screen.sh"
+ANALYZE = ROOT / "scripts/analyze_screen.py"
 
 FAKE_SBATCH = r"""#!/bin/bash
 # Fake sbatch: runs the job script at submission, array tasks one after another.
@@ -255,4 +256,35 @@ def test_analyze_screen_explains_missing_results(tmp_path):
         "G_frac_down,G_baseline_only\nkd1,kd: A,knockdown,mock,2,32,0.0,0.5,1.2,0.1,0.0,False\n")
     ok = subprocess.run([sys.executable, str(script), str(run)], capture_output=True, text=True)  # the run folder works too
     assert ok.returncode == 0, ok.stderr
-    assert "1 perturbations" in ok.stdout and "All scored perturbations" in ok.stdout
+    assert "1 perturbation," in ok.stdout and "G: called in 1 of 1 perturbation" in ok.stdout
+
+
+def _summary(path, rows):
+    """A merged summary.csv with one readout, G: rows of (id, frac_up, residual, lfc, z, baseline_only)."""
+    head = ("id,label,kind,backend,n_replicates,mean_genes_called,frac_truncated,"
+            "G_frac_up,G_frac_down,G_mean_residual,G_mean_lfc,G_z,G_baseline_only")
+    lines = [f"{i},{i},drug,vllm-offline,10,512,0.89,{up},0.0,{res},{lfc},{'' if z is None else z},{b}"
+             for i, up, res, lfc, z, b in rows]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join([head, *lines]) + "\n")
+
+
+def test_analyze_screen_ranks_by_residual_when_most_rows_are_baseline_only(tmp_path):
+    """The first cluster screen: B2M called in 4 of 14 drugs, all with negative z-scores."""
+    rows = [("trametinib", 0.4, 0.005953, 0.063629, -1.44, False), ("decitabine", 0.9, -0.002607, 0.055069, -0.46, False),
+            ("erlotinib", 1.0, -0.015709, 0.041967, -2.10, False)]
+    rows += [(f"drug{i}", 0.0, 0.0, 0.057676, None, True) for i in range(10)]
+    _summary(tmp_path / "merged" / "summary.csv", rows)
+    out = subprocess.run([sys.executable, str(ANALYZE), str(tmp_path)], capture_output=True, text=True, check=True).stdout
+    assert "G: called in 3 of 13 perturbations; never called in 10" in out and "0.0577" in out
+    assert "Ranked by mean residual, not z-score" in out
+    assert out.index("trametinib") < out.index("decitabine") < out.index("erlotinib")
+    rows = [(f"drug{i}", 1.0, 0.01 * i, 0.06, z, False) for i, z in enumerate([0.5, -1.0, 1.5, -0.2])]
+    _summary(tmp_path / "all" / "summary.csv", rows)
+    out = subprocess.run([sys.executable, str(ANALYZE), str(tmp_path / "all")], capture_output=True, text=True,
+                         check=True).stdout
+    assert "Ranked by z-score" in out and out.index("drug2") < out.index("drug0") < out.index("drug3")
+    _summary(tmp_path / "none" / "summary.csv", [(f"drug{i}", 0.0, 0.0, 0.011, None, True) for i in range(3)])
+    out = subprocess.run([sys.executable, str(ANALYZE), str(tmp_path / "none")], capture_output=True, text=True,
+                         check=True).stdout
+    assert "never wrote G in its gene lists" in out and "--max-new-tokens 8192" in out

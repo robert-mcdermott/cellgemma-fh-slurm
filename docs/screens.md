@@ -208,21 +208,26 @@ scancel 41234567 41234568
 
 Run time is dominated by generated tokens: about 2 per gene, so `--max-new-tokens 1024` returns
 the top ~512 genes, and the total is roughly perturbations x replicates x tokens. The check
-prints this maximum. The table uses a planning figure of 1,500 output tokens per second per
-L40S. It has not been measured on the cluster yet, so replace it with your pilot's
-`seconds_per_perturbation`.
+prints this maximum.
+
+**Measured speed.** The first screen on the cluster (December 2026: 14 drugs, 10 samples of up to
+1,024 tokens, two tasks of 7 drugs each on L40S GPUs) took **3.85 seconds per perturbation**,
+about 2,600 output tokens per second per GPU, after about 3 minutes per task to load the model.
+The table scales that rate. Tasks with more perturbations batch more sequences at once and may
+run faster; 8,192-token outputs may run slower, because fewer long sequences fit in GPU memory.
+Time a pilot for your own settings (`seconds_per_perturbation` in `summary.csv`).
 
 | Screen | Output tokens | One GPU | 8 GPUs (8 tasks) |
 |---|---:|---:|---:|
-| 100 drugs x 3 replicates x 1,024 | 0.3 M | ~4 min | - |
-| 15,000 compounds x 1 x 1,024 | 15 M | ~3 h | ~25 min |
-| 15,000 compounds x 10 replicates x 1,024 | 154 M | ~28 h | ~3.5 h |
-| 18,238 K562 knockdowns x 10 replicates x 1,024 | 187 M | ~35 h | ~4.5 h |
-| 20,000 knockdowns x 1 x 8,192 | 164 M | ~30 h | ~4 h |
+| 100 drugs x 3 replicates x 1,024 | 0.3 M | ~2 min | - |
+| 15,000 compounds x 1 x 1,024 | 15 M | ~1.6 h | ~12 min |
+| 15,000 compounds x 10 replicates x 1,024 | 154 M | ~16 h | ~2 h |
+| 18,238 K562 knockdowns x 10 replicates x 1,024 | 187 M | ~20 h | ~2.5 h |
+| 20,000 knockdowns x 1 x 8,192 (extrapolated) | 164 M | ~18 h | ~2.2 h |
 
-Choose shards so each task finishes well within a day: shorter tasks start sooner and resume
-cheaply. `chorus` has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly
-wait. Each task also spends a few minutes loading the model.
+Add about 3 minutes per task for loading the model, plus time waiting in the queue. Choose
+shards so each task finishes well within a day: shorter tasks start sooner and resume cheaply.
+`chorus` has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly wait.
 
 Storage: with vectors, allow about 0.2 MB per perturbation; `replicates.jsonl` grows with
 replicates and tokens (about 8 KB per 1,024-token sample). `--no-vectors` keeps readouts and

@@ -81,7 +81,8 @@ docs/               the guide (also builds as a website with mkdocs.yml)
 On 7 December 2026 the [GPU check](docs/check-gpu.md) passed on a `chorus` L40S (harmony06,
 driver 595.91.07): PyTorch with BF16, the Transformers reference path, vLLM's in-process engine
 that batch jobs use, and the vLLM server smoke test. Both engines recovered all eight known
-HDAC-inhibitor response genes in Google's reference example. The submit, merge and resume
-workflow has been tested end to end under a simulated `sbatch`; run a pilot screen before
-relying on large runs, and report problems with the details listed in
-[troubleshooting](docs/troubleshooting.md#getting-help).
+HDAC-inhibitor response genes in Google's reference example. A 14-drug screen then ran end to
+end on the cluster (two array tasks on `chorus`, the merge on `campus-new`) at 3.85 seconds per
+drug for 10 samples of up to 1,024 tokens. Resuming after a failed task has been tested only
+under a simulated `sbatch`. Run a pilot with your own settings before a large screen, and report
+problems with the details listed in [troubleshooting](docs/troubleshooting.md#getting-help).
