@@ -57,6 +57,7 @@ problem:
 | `NO  NVIDIA driver ... (R580 or newer is required ...)` | the node's driver is too old for the installed packages. Users cannot fix this; tell Scientific Computing (see [Before you start](before-you-start.md#what-only-administrators-control)) |
 | `NO  GPU 0: NVIDIA GeForce ... (needs compute capability 8.0+ ...)` | the session is not on a `chorus` node. Exit and request `--partition=chorus --gpus=l40s:1` |
 | `NO  nvidia-smi reported no usable GPU` | the session has no GPU allocated |
+| `NO  C compiler for vLLM's GPU kernels: none found` | vLLM needs `gcc` or `clang` on the GPU node when it starts ([troubleshooting](troubleshooting.md#gpu-check-and-jobs)) |
 
 The driver must be R580 or newer. maestro reported driver 595.91.07 (CUDA 13.2) in December 2026,
 which is compatible; the check confirms the same for the node you are on.

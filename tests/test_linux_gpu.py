@@ -48,6 +48,7 @@ def linux(monkeypatch):
     monkeypatch.setattr(lg.platform, "system", lambda: "Linux")
     monkeypatch.setattr(lg.platform, "machine", lambda: "x86_64")
     monkeypatch.setattr(lg.platform, "libc_ver", lambda: ("glibc", "2.35"))
+    monkeypatch.setattr(lg, "find_c_compiler", lambda: "/usr/bin/gcc")
 
 
 def test_check_needs_linux_driver_and_a_usable_gpu(linux, tmp_path, monkeypatch, capsys):
@@ -308,3 +309,56 @@ def test_maestro_head_node_and_busy_gpus(linux, tmp_path, monkeypatch, capsys):
     assert lg.gpu_env(tmp_path / "venv", tmp_path / "model", maestro)["CUDA_VISIBLE_DEVICES"] == "0"
     mig = lg.parse_gpus("0, NVIDIA L40S, 46068, [N/A], 8.9, 595.91.07")
     assert mig[0]["memory_used_mib"] == 0 and lg.gpu_problem(mig[0]) is None
+
+
+def test_vllm_needs_a_c_compiler(linux, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(lg, "query_gpus", lambda: lg.parse_gpus("0, NVIDIA L40S, 46068, 0, 8.9, 595.91.07"))
+    monkeypatch.setattr(lg, "find_c_compiler", lambda: None)
+    assert not lg.check(tmp_path / "venv", tmp_path / "model")
+    assert "NO  C compiler for vLLM's GPU kernels: none found" in capsys.readouterr().out
+    assert lg.check(tmp_path / "venv", tmp_path / "model", need_compiler=False)  # Transformers only
+    monkeypatch.undo()  # the real lookup: CC wins over gcc and clang on PATH
+    monkeypatch.setenv("CC", "/opt/gcc/bin/gcc")
+    assert lg.find_c_compiler() == "/opt/gcc/bin/gcc"
+
+
+def test_failure_report_shows_the_root_cause(tmp_path, capsys):
+    """vLLM's last lines only say the engine failed; the cause is earlier in the log."""
+    log = tmp_path / "vllm.log"
+    log.write_text("\n".join([
+        "INFO 12-07 22:55:01 [core.py:94] Initializing a V1 LLM engine",
+        "(EngineCore pid=4242) ERROR 12-07 22:56:10 [core.py:1033] EngineCore failed to start.",
+        "(EngineCore pid=4242) ERROR Traceback (most recent call last):",
+        "(EngineCore pid=4242) ERROR torch._inductor.exc.InductorError: RuntimeError: Failed to find C compiler. "
+        "Please specify via CC environment variable or set triton.knobs.build.impl.",
+        "Traceback (most recent call last):",
+        *[f'  File "x.py", line {i}, in f' for i in range(20)],
+        "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+    ]))
+    errors = lg.log_errors(log)
+    assert "Failed to find C compiler" in errors[0] and errors[-1].startswith("RuntimeError: Engine core")
+    lg.show_failure(log)
+    out = capsys.readouterr().out
+    assert out.index("Failed to find C compiler") < out.index("last lines of the log")
+
+
+def test_failure_report_finds_the_nvcc_error_from_harmony(tmp_path):
+    """Lines from the first cluster run: FlashInfer's JIT sampler failed to compile."""
+    prefix = "(EngineCore pid=1986756) ERROR 12-07 22:59:29 [core.py:1757] "
+    log = tmp_path / "vllm.log"
+    log.write_text("\n".join([
+        "2026-12-07 22:59:19,394 - INFO - core.py:635 - flashinfer.jit: Building JIT module sampling",
+        prefix + "EngineCore failed to start.",
+        prefix + "subprocess.CalledProcessError: Command '['ninja', '-v', '-C', '/home/u/.cache/flashinfer/"
+                 "0.7.3/89/cached_ops/sampling']' returned non-zero exit status 1.",
+        prefix + "RuntimeError: Ninja build failed. Ninja output:",
+        prefix + "/env/lib/python3.12/site-packages/flashinfer/data/cccl/libcudacxx/include/cuda/std/__cccl/"
+                 'cuda_toolkit.h:41:8: error: #error "CUDA compiler and CUDA toolkit headers are incompatible, '
+                 'please check your include paths"',
+        "RuntimeError: Ninja build failed. Ninja output:",
+        "RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+    ]))
+    errors = lg.log_errors(log)
+    assert errors[0].startswith("subprocess.CalledProcessError")          # vLLM's prefix is removed
+    assert any("headers are incompatible" in e for e in errors)
+    assert errors.count("RuntimeError: Ninja build failed. Ninja output:") == 1   # duplicates collapse

@@ -224,3 +224,30 @@ def test_mlx_backend_records_each_sample_seed(monkeypatch):
     assert [g.seed for gens in out for g in gens] == [7, 8, 1007, 1008] == seeded
     assert out[0][0].text == "+GENE001 -GENE002"
     assert [g.seed for g in backend.generate(["a"], 2, SamplingConfig())[0]] == [None, None]
+
+
+def test_vllm_backend_uses_vllms_builtin_sampler(monkeypatch):
+    """FlashInfer's sampler compiles CUDA code with nvcc at startup, which failed on the cluster."""
+    import os
+    import sys
+    import types
+
+    from cellgemma_kit.backends.local import VLLMOfflineBackend
+
+    seen = {}
+
+    class FakeLLM:
+        def __init__(self, **kwargs):
+            seen.update(env=os.environ.get("VLLM_USE_FLASHINFER_SAMPLER"), kwargs=kwargs)
+
+        def get_tokenizer(self):
+            return None
+
+    monkeypatch.setitem(sys.modules, "vllm", types.SimpleNamespace(LLM=FakeLLM))
+    monkeypatch.setenv("VLLM_USE_FLASHINFER_SAMPLER", "placeholder")  # restored after the test
+    monkeypatch.delenv("VLLM_USE_FLASHINFER_SAMPLER")
+    VLLMOfflineBackend(model="/models/cellgemma-e4b")
+    assert seen["env"] == "0" and seen["kwargs"]["dtype"] == "bfloat16"
+    monkeypatch.setenv("VLLM_USE_FLASHINFER_SAMPLER", "1")  # an explicit choice wins
+    VLLMOfflineBackend(model="/models/cellgemma-e4b")
+    assert seen["env"] == "1"

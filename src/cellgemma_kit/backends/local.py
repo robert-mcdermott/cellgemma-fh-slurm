@@ -6,6 +6,7 @@ Heavy libraries are imported lazily so ``cellgemma_kit`` installs everywhere.
 
 from __future__ import annotations
 
+import os
 import random
 import re
 from typing import Any
@@ -115,6 +116,11 @@ class VLLMOfflineBackend:
         max_num_seqs: int = 128,
         **llm_kwargs: Any,
     ) -> None:
+        # vLLM's default FlashInfer sampler compiles CUDA code with nvcc the first time it runs.
+        # That needs a CUDA toolkit matching the installed headers, which cluster nodes and pip
+        # environments often lack ("CUDA compiler and CUDA toolkit headers are incompatible").
+        # vLLM's built-in top-k/top-p sampler needs no compiler. Set the variable to 1 to override.
+        os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
         from vllm import LLM
 
         self.model_name = model

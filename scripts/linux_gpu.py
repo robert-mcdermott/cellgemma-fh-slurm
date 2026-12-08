@@ -16,6 +16,7 @@ import datetime
 import json
 import os
 import platform
+import re
 import secrets
 import shlex
 import shutil
@@ -169,8 +170,14 @@ def target_platform():
     return f"{arch}-manylinux_2_28" if arch in ("x86_64", "aarch64") else None
 
 
-def check(venv, model_dir, engine="both"):
-    """Print a requirements report. Returns True when this machine can run CellGemma on its GPU."""
+def find_c_compiler():
+    """The C compiler Triton would use (vLLM builds small GPU helpers with it at startup), or None."""
+    return os.environ.get("CC") or shutil.which("gcc") or shutil.which("clang")
+
+
+def check(venv, model_dir, engine="both", need_compiler=True):
+    """Print a requirements report. Returns True when this machine can run CellGemma on its GPU
+    (with vLLM, which also needs a C compiler, unless need_compiler is False)."""
     ok = True
 
     def report(good, text, advice=""):
@@ -211,6 +218,12 @@ def check(venv, model_dir, engine="both"):
         free = free_bytes(path)
         status = "ready" if not need else f"needs {need / GB:g} GB"
         print(f"  {'OK ' if free >= need else '-- '} Disk for the {label}: {free / GB:.0f} GB free at {path} ({status})")
+    if need_compiler:
+        cc = find_c_compiler()
+        report(bool(cc), f"C compiler for vLLM's GPU kernels: {cc or 'none found'}",
+               "vLLM builds small GPU helpers with gcc or clang when it starts; load a compiler module "
+               "(for example: module load GCC) or set CC")
+        ok &= bool(cc)
     uv = find_uv()
     print(f"  {'OK ' if uv else '-- '} uv: {uv or 'not found. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh'}")
     return ok
@@ -353,13 +366,37 @@ def gpu_env(venv, model_dir, gpus):
     return env
 
 
+ERROR_LINE = re.compile(r"\b\w*(Error|Exception)\b:\s|\berror: ")   # Python exceptions; compiler errors
+LOG_PREFIX = re.compile(r"^\(\w+ pid=\d+\) [A-Z]+ [\d-]+ [\d:]+ \[[^\]]*\] ")    # vLLM's "(EngineCore pid=..) ERROR ..."
+
+
+def log_errors(log, limit=8):
+    """Distinct exception lines in a log, in order. The first is usually the root cause: vLLM's
+    final traceback only says that its engine failed to start."""
+    found = []
+    for line in Path(log).read_text(errors="replace").splitlines():
+        text = LOG_PREFIX.sub("", line.strip()).strip()
+        if len(text) > 300:
+            text = text[:300] + " ..."
+        if ERROR_LINE.search(text) and text not in found:
+            found.append(text)
+    return found[:limit]
+
+
+def show_failure(log):
+    errors = log_errors(log)
+    if errors:
+        print("  errors in the log (the first is usually the cause):\n    " + "\n    ".join(errors))
+    print("  last lines of the log:\n    " + "\n    ".join(Path(log).read_text(errors="replace").splitlines()[-8:]))
+
+
 def run_logged(cmd, log, env):
     print(f"  running: {' '.join(shlex.quote(str(c)) for c in cmd)}\n  log: {log}", flush=True)
     start = time.monotonic()
     with open(log, "w") as fh:
         code = subprocess.run([str(c) for c in cmd], cwd=str(ROOT), env=env, stdout=fh, stderr=subprocess.STDOUT).returncode
     if code:
-        print("  last lines of the log:\n    " + "\n    ".join(Path(log).read_text().splitlines()[-15:]))
+        show_failure(log)
     return code == 0, round(time.monotonic() - start, 1)
 
 
@@ -412,8 +449,8 @@ def serve_and_smoke(venv, out, env, timeout=1200):
                                 env=server_env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         if not wait_healthy(port, proc, timeout):
-            print("  vLLM did not become healthy. Last lines of its log:\n    "
-                  + "\n    ".join(log.read_text().splitlines()[-15:]))
+            print("  vLLM did not become healthy.")
+            show_failure(log)
             return False, round(time.monotonic() - start, 1)
         ok, _ = run_logged([venv / "bin/python", ROOT / "scripts/smoke_test.py",
                             "--base-url", f"http://127.0.0.1:{port}/v1"], out / "smoke_test.log",
@@ -432,7 +469,7 @@ def serve_and_smoke(venv, out, env, timeout=1200):
 def verify(venv, model_dir, out, skip=()):
     """Run GPU checks and first predictions. Returns True when every check that ran passed."""
     print("Checking this machine:")
-    if not check(venv, model_dir):
+    if not check(venv, model_dir, need_compiler=not {"vllm", "server"} <= set(skip)):
         raise RuntimeError("This machine does not meet the GPU requirements above.")
     status = probe(venv, "transformers")
     if status is None or status["missing"] or not (has_helpers(model_dir) and has_weights(model_dir)):

@@ -21,6 +21,8 @@ fi
 if [[ -d "$MODEL" ]]; then
   export HF_HUB_OFFLINE=1   # serve the local copy without contacting the Hub
 fi
+# vLLM's built-in sampler needs no compiler; FlashInfer's compiles CUDA code with nvcc on first use.
+export VLLM_USE_FLASHINFER_SAMPLER="${VLLM_USE_FLASHINFER_SAMPLER:-0}"
 
 # shellcheck disable=SC2086
 exec vllm serve "$MODEL" \

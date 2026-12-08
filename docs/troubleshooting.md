@@ -30,6 +30,9 @@ the GPU check writes a report folder, and every batch job writes a log (screens 
 | CUDA errors such as "no kernel image" or "driver version is insufficient" | same as above: the packages need a newer driver than the node has |
 | CUDA out of memory | another process shares the GPU, or `--gpu-memory-utilization` is too high; jobs here request a whole L40S, so check that nothing else runs in the job |
 | empty output, or `Backend returned no valid signed genes` | the model ran in FP16 or with a wrong prompt wrapper. The toolkit always uses BF16; run `python scripts/linux_gpu.py verify` to find which part fails |
+| `transformers` passes but `vllm` and `server` fail with `Engine core initialization failed` | the real error is earlier in the log; `verify` lists it under `errors in the log`. Two known causes follow |
+| `CUDA compiler and CUDA toolkit headers are incompatible`, or `Ninja build failed` from `flashinfer` | vLLM's FlashInfer sampler tried to compile CUDA code with the environment's `nvcc`, which does not match the installed CUDA headers. This repository turns that sampler off (`VLLM_USE_FLASHINFER_SAMPLER=0` in the toolkit, `slurm/env.sh` and the server script) so nothing is compiled with `nvcc`. Update your clone (`git pull`) and run the check again; do not set the variable to 1 |
+| `Failed to find C compiler` (or `check` reports `NO  C compiler`) | vLLM, through Triton, builds small GPU helpers with `gcc` or `clang` each time it starts, so the GPU node needs a C compiler. Check with `which gcc`; if there is none, load a compiler module (`module avail GCC`, then `module load GCC`) or ask Scientific Computing which compiler the chorus nodes provide |
 | first job on a node is slow to start | vLLM compiles GPU kernels on first start (a few minutes). Expected |
 | `module` conflicts or odd library errors | submit from maestro, or run `module purge` before submitting from rhino; the scripts need no modules |
 

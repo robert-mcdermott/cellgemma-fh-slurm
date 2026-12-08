@@ -32,6 +32,8 @@ export HF_HUB_OFFLINE=1
 export HF_HOME="${HF_HOME:-${TMPDIR:-/tmp}/hf-home-$USER}"
 # vLLM otherwise reports anonymous usage statistics over the internet.
 export VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
+# Use vLLM's built-in sampler: FlashInfer's would compile CUDA code with nvcc on the node.
+export VLLM_USE_FLASHINFER_SAMPLER="${VLLM_USE_FLASHINFER_SAMPLER:-0}"
 
 # Repository checkout (for the chat template and scripts).
 export CELLGEMMA_REPO="${CELLGEMMA_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -58,7 +60,8 @@ cellgemma_exec() {
   if [[ -n "$CELLGEMMA_SIF" ]]; then
     local v
     for v in HF_HUB_OFFLINE HF_HOME VLLM_CACHE_ROOT VLLM_API_KEY VLLM_HOST VLLM_PORT \
-             CELLGEMMA_MODEL_DIR VLLM_GPU_MEMORY_UTILIZATION VLLM_MAX_NUM_SEQS VLLM_EXTRA_ARGS; do
+             CELLGEMMA_MODEL_DIR VLLM_GPU_MEMORY_UTILIZATION VLLM_MAX_NUM_SEQS VLLM_EXTRA_ARGS \
+             VLLM_USE_FLASHINFER_SAMPLER VLLM_NO_USAGE_STATS DO_NOT_TRACK; do
       if [[ -n "${!v:-}" ]]; then export "APPTAINERENV_${v}=${!v}"; fi
     done
     export APPTAINERENV_PYTHONPATH="$CELLGEMMA_REPO/src"
