@@ -898,6 +898,10 @@ problem:</p>
 <td><code>NO  nvidia-smi reported no usable GPU</code></td>
 <td>the session has no GPU allocated</td>
 </tr>
+<tr>
+<td><code>NO  C compiler for vLLM's GPU kernels: none found</code></td>
+<td>vLLM needs <code>gcc</code> or <code>clang</code> on the GPU node when it starts (<a href="../troubleshooting/#gpu-check-and-jobs">troubleshooting</a>)</td>
+</tr>
 </tbody>
 </table>
 <p>The driver must be R580 or newer. maestro reported driver 595.91.07 (CUDA 13.2) in December 2026,

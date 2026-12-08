@@ -980,6 +980,18 @@ the GPU check writes a report folder, and every batch job writes a log (screens 
 <td>the model ran in FP16 or with a wrong prompt wrapper. The toolkit always uses BF16; run <code>python scripts/linux_gpu.py verify</code> to find which part fails</td>
 </tr>
 <tr>
+<td><code>transformers</code> passes but <code>vllm</code> and <code>server</code> fail with <code>Engine core initialization failed</code></td>
+<td>the real error is earlier in the log; <code>verify</code> lists it under <code>errors in the log</code>. Two known causes follow</td>
+</tr>
+<tr>
+<td><code>CUDA compiler and CUDA toolkit headers are incompatible</code>, or <code>Ninja build failed</code> from <code>flashinfer</code></td>
+<td>vLLM's FlashInfer sampler tried to compile CUDA code with the environment's <code>nvcc</code>, which does not match the installed CUDA headers. This repository turns that sampler off (<code>VLLM_USE_FLASHINFER_SAMPLER=0</code> in the toolkit, <code>slurm/env.sh</code> and the server script) so nothing is compiled with <code>nvcc</code>. Update your clone (<code>git pull</code>) and run the check again; do not set the variable to 1</td>
+</tr>
+<tr>
+<td><code>Failed to find C compiler</code> (or <code>check</code> reports <code>NO  C compiler</code>)</td>
+<td>vLLM, through Triton, builds small GPU helpers with <code>gcc</code> or <code>clang</code> each time it starts, so the GPU node needs a C compiler. Check with <code>which gcc</code>; if there is none, load a compiler module (<code>module avail GCC</code>, then <code>module load GCC</code>) or ask Scientific Computing which compiler the chorus nodes provide</td>
+</tr>
+<tr>
 <td>first job on a node is slow to start</td>
 <td>vLLM compiles GPU kernels on first start (a few minutes). Expected</td>
 </tr>
