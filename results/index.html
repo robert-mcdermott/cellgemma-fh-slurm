@@ -940,11 +940,13 @@
 </tbody>
 </table>
 <h2 id="quick-summary">Quick summary<a class="headerlink" href="#quick-summary" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/drugs/merged<span class="w"> </span>--top<span class="w"> </span><span class="m">10</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/kd/merged<span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>--top<span class="w"> </span><span class="m">25</span><span class="w"> </span>--csv<span class="w"> </span>top_gypb.csv
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span>--top<span class="w"> </span><span class="m">10</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/kd<span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>--top<span class="w"> </span><span class="m">25</span><span class="w"> </span>--csv<span class="w"> </span>top_gypb.csv
 </code></pre></div>
-<p>It prints run quality (median genes called per sample, the share of samples that hit the token
-limit), then each readout's highest and lowest z-scores, and optionally writes the ranked table.</p>
+<p>It takes the run folder (or its <code>merged/</code> folder) and prints run quality (median genes called per
+sample, the share of samples that hit the token limit), then each readout's highest and lowest
+z-scores, and optionally writes the ranked table. Before the merge job has finished it says that
+the results are not ready yet.</p>
 <h2 id="summarycsv-columns"><code>summary.csv</code> columns<a class="headerlink" href="#summarycsv-columns" title="Permanent link">&para;</a></h2>
 <p>Per perturbation:</p>
 <table>
