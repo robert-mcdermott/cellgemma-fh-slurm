@@ -985,8 +985,10 @@
 <li>Decoders are tied to their assay and dataset; new assays need a retrained decoder.</li>
 <li>Accuracy falls as questions move away from the training data. There are no independent
   benchmarks yet.</li>
-<li>The batch workflow and GPU checks have been tested with simulated GPUs and a simulated
-  <code>sbatch</code>. Run the <a href="../check-gpu/">GPU check</a> and a pilot before relying on a large screen.</li>
+<li>The GPU check passed on a <code>chorus</code> L40S (harmony06) in December 2026. The batch screen
+  workflow has been tested end to end only under a simulated <code>sbatch</code> so far: run a pilot before
+  relying on a large screen. Screen sizes in this guide use a planning throughput until a
+  pilot measures the real one.</li>
 </ul>
 <h2 id="what-is-pinned">What is pinned<a class="headerlink" href="#what-is-pinned" title="Permanent link">&para;</a></h2>
 <table>
@@ -1070,6 +1072,11 @@ and <code>vllm==NEW_VERSION</code>, then:</p>
 <code>new.txt</code>, update <code>VLLM_VERSION</code> in <code>scripts/linux_gpu.py</code>, check the CUDA version the new
 packages need against the cluster's driver, and run the GPU check on a <code>chorus</code> node before
 announcing the update.</p>
+<p>The resolved set mixes CUDA releases: PyTorch's runtime and headers are 13.0, while a vLLM
+dependency pulls in <code>nvcc</code> 13.5. Nothing here compiles with <code>nvcc</code>, because the toolkit, <code>slurm/env.sh</code>
+and the server script set <code>VLLM_USE_FLASHINFER_SAMPLER=0</code> (FlashInfer's sampler would compile CUDA
+code at startup and fails with "CUDA compiler and CUDA toolkit headers are incompatible"). Keep that
+setting unless a future package set aligns the two.</p>
 <h3 id="build-and-publish-the-website">Build and publish the website<a class="headerlink" href="#build-and-publish-the-website" title="Permanent link">&para;</a></h3>
 <p>This guide also builds as a website with MkDocs (configuration in <code>mkdocs.yml</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>venv<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.12<span class="w"> </span>.docs-venv

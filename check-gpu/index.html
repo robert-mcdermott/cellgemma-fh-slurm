@@ -843,7 +843,7 @@
 
 <h1 id="check-the-gpu-node">Check the GPU node<a class="headerlink" href="#check-the-gpu-node" title="Permanent link">&para;</a></h1>
 <p>Before your first batch job, confirm that the environment works on an L40S. You do this once
-per environment, and again after an update or if jobs start failing. It takes about 15 minutes.</p>
+per environment, and again after an update or if jobs start failing. It takes about 10 minutes.</p>
 <p><strong>Quick requirements check on maestro.</strong> maestro has the same operating system and L40S GPUs as
 the <code>chorus</code> nodes, so <code>check</code> (step 2) gives a meaningful answer there without waiting for an
 allocation:</p>
@@ -867,14 +867,15 @@ CellGemma. Confirm with <code>nvidia-smi</code>, which must list <code>NVIDIA L4
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nb">source</span><span class="w"> </span>slurm/env.sh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cellgemma_activate
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>python<span class="w"> </span>scripts/linux_gpu.py<span class="w"> </span>check
 </code></pre></div>
-<p>Example output (maestro's driver in December 2026; other values will differ):</p>
+<p>Output on harmony06, a <code>chorus</code> node, in December 2026 (your folders and free space will differ):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Checking this machine:
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  OK  Linux x86_64, glibc 2.35
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  OK  Linux x86_64, glibc 2.39
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  OK  NVIDIA driver 595.91.07
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  OK  GPU 0: NVIDIA L40S, 45 GiB, compute capability 8.9, 0.0 GiB in use
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  OK  Disk for the environment: 2400 GB free at /fh/fast/lastname_f/cellgemma/envs/cellgemma (ready)
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  OK  Disk for the model: 2400 GB free at /fh/fast/lastname_f/cellgemma/models/cellgemma-e4b (ready)
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  --  uv: not found. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  OK  Disk for the environment: 3507215 GB free at /fh/fast/lastname_f/cellgemma/envs/cellgemma (ready)
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  OK  Disk for the model: 3507215 GB free at /fh/fast/lastname_f/cellgemma/models/cellgemma-e4b (ready)
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  OK  C compiler for vLLM's GPU kernels: /usr/bin/gcc
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  OK  uv: /home/you/.local/bin/uv
 </code></pre></div>
 <p>Every line must start with <code>OK</code>, except <code>uv</code>, which only setup needs. A <code>NO</code> line names the
 problem:</p>
@@ -904,8 +905,8 @@ problem:</p>
 </tr>
 </tbody>
 </table>
-<p>The driver must be R580 or newer. maestro reported driver 595.91.07 (CUDA 13.2) in December 2026,
-which is compatible; the check confirms the same for the node you are on.</p>
+<p>The driver must be R580 or newer. maestro and harmony06 both reported driver 595.91.07 (CUDA 13.2)
+in December 2026, which is compatible; the check confirms the same for the node you are on.</p>
 <h2 id="3-run-the-verification">3. Run the verification<a class="headerlink" href="#3-run-the-verification" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python<span class="w"> </span>scripts/linux_gpu.py<span class="w"> </span>verify
 </code></pre></div>
@@ -928,28 +929,28 @@ on a bundled A549 lung cancer cell.</p>
 <tr>
 <td><code>transformers</code></td>
 <td>the reference implementation predicts one 256-token sample</td>
-<td>1-2 minutes</td>
+<td>2-3 minutes</td>
 </tr>
 <tr>
 <td><code>vllm</code></td>
 <td>vLLM's in-process engine, which every batch job uses, predicts two samples</td>
-<td>2-5 minutes</td>
+<td>about 3 minutes</td>
 </tr>
 <tr>
 <td><code>server</code></td>
 <td>a vLLM server starts on a private port, passes the smoke test and stops</td>
-<td>3-6 minutes</td>
+<td>about 2 minutes</td>
 </tr>
 </tbody>
 </table>
 <p>A prediction passes when every sample contains signed genes. The server check also requires the
 prompt to be exactly 4,128 tokens, which proves the chat template and special tokens are right.
-The end of the output looks like this (an illustration: times, genes and paths will differ):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PASS  torch (0 s): {'torch': '2.14.0', 'cuda': '13.0', 'available': True, 'device': 'NVIDIA L40S', 'bf16': True}
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>PASS  transformers (71.4 s): 1 sample(s), genes called [128], finish ['length'], known HDAC-inhibitor genes in the top 40 each way: ['DHRS2', 'H1-0']
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>PASS  vllm (184.2 s): 2 sample(s), genes called [128, 128], finish ['length', 'length'], known HDAC-inhibitor genes ...
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>PASS  server (262.9 s): see .../smoke_test.log
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>All checks passed. Report and logs: /home/you/cellgemma-fh-slurm/results/verify-harmony3-20261208-101500
+The end of the output on harmony06 in December 2026 (times vary from run to run):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>PASS  torch (0 s): {'torch': '2.14.0+cu130', 'cuda': '13.0', 'available': True, 'device': 'NVIDIA L40S', 'bf16': True}
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>PASS  transformers (145.5 s): 1 sample(s), genes called [128], finish ['length'], known HDAC-inhibitor genes in the top 40 each way: ['CA12', 'DHRS2', 'H1-0', 'H3-3B', 'HSP90AA1', 'MDM2', 'NDRG1', 'SMAD3']
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>PASS  vllm (172.4 s): 2 sample(s), genes called [128, 128], finish ['length', 'length'], known HDAC-inhibitor genes in the top 40 each way: ['CA12', 'DHRS2', 'H1-0', 'H3-3B', 'HSP90AA1', 'MDM2', 'NDRG1', 'SMAD3']
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>PASS  server (101.3 s): see /home/you/cellgemma-fh-slurm/results/verify-harmony06-20261207-231850/smoke_test.log
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>All checks passed. Report and logs: /home/you/cellgemma-fh-slurm/results/verify-harmony06-20261207-231850
 </code></pre></div>
 <p>The known HDAC-inhibitor response genes (such as <code>H1-0</code>, <code>H3-3B</code>, <code>DHRS2</code> and <code>MDM2</code>) usually
 appear, but sampling varies, so their absence is not a failure.</p>
