@@ -95,7 +95,7 @@ speed on an L40S with your settings. Use it to choose shards and time limits
 
 ```bash
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv --out $RUNS/drugs \
-  --shards 2 --decoder tahoe --replicates 10 --max-new-tokens 1024 --readout "CD274 B2M"
+  --shards 2 --decoder tahoe --replicates 10 --max-new-tokens 8192 --readout "CD274 B2M"
 ```
 
 ```
@@ -122,7 +122,7 @@ You can log off now.
 | `--cell-index I` | 0 | bundled control cell (0-99 for `tahoe` and `k562`) |
 | `--control-json FILE` | none | your own control profile ([own cells](own-cells.md)) |
 | `--replicates R` | 10 | independent samples per perturbation |
-| `--max-new-tokens T` | 1024 | about the top 512 genes; 8192 is full length and about 8 times slower |
+| `--max-new-tokens T` | 1024 | 1,024 is quick and covers about the top 512 genes; 8192 is full length ([choosing the output length](#choosing-the-output-length)) |
 | `--readout "G1 G2"` | none | genes scored and ranked across the screen. Choose them now; they cannot be added later |
 | `--seed S` | 1000 | base seed; task *i* uses S + *i*, recorded in each task's `provenance.json` |
 | `--no-vectors` | off | skip full log-fold-change vectors (they take about 0.1-0.2 MB per perturbation) |
@@ -204,30 +204,65 @@ To stop a run, cancel the job IDs listed in `jobs.log`:
 scancel 41234567 41234568
 ```
 
+## Choosing the output length
+
+`--max-new-tokens` decides how many genes the model writes in each sample, and therefore which
+readout genes can be scored at all: a gene the model never writes carries only the shared
+baseline. The 14-drug example ran on the cluster at both lengths (December 2026, 10 samples per
+drug, readouts CD274 and B2M):
+
+| | 1,024 tokens | 8,192 tokens (full length) |
+|---|---:|---:|
+| Genes written per sample (median) | 512 | 1,806 |
+| Samples cut off at the limit | 89% | 36% |
+| Drugs whose samples called CD274 | 0 of 14 | 5 of 14 |
+| Drugs whose samples called B2M | 4 of 14 | 10 of 14 |
+| GPU time per drug | 3.8 s | 29 s |
+
+At full length most samples end on their own (about 4,100 tokens on average), so 8,192 costs
+about 7.6 times the GPU time of 1,024.
+
+* **Use 8,192 (full length)** when readout genes matter, for whole-transcriptome signatures
+  (similarity, clustering) and for final rankings. It is Google's evaluation setting. Screens of
+  hundreds of perturbations take minutes to a few GPU-hours.
+* **Use 1,024 for quick looks**: checking the pipeline, each perturbation's strongest responders
+  (`top_up`, `top_down`), or readout genes known to respond strongly. Genes outside a
+  perturbation's top ~500 changes are not scored: no drug's samples called CD274 at 1,024.
+* **Large screens: two stages.** Run every perturbation at full length with one sample to
+  shortlist, then the top few hundred at full length with 10 samples
+  ([worked example](examples.md#4-a-genome-wide-knockdown-screen-in-two-stages)). Full length
+  with 10 samples for all 18,238 K562 knockdowns would take about 150 GPU-hours.
+* **Check the pilot.** If a readout gene is baseline-only for most perturbations, or most samples
+  hit the limit, raise the length before the full screen.
+
 ## Sizing shards and time limits
 
-Run time is dominated by generated tokens: about 2 per gene, so `--max-new-tokens 1024` returns
-the top ~512 genes, and the total is roughly perturbations x replicates x tokens. The check
-prints this maximum.
+Run time is set by the number of samples (perturbations x replicates) and their length. Measured
+on `chorus` L40S GPUs in December 2026 (two tasks of 7 drugs, 10 samples each):
 
-**Measured speed.** The first screen on the cluster (December 2026: 14 drugs, 10 samples of up to
-1,024 tokens, two tasks of 7 drugs each on L40S GPUs) took **3.85 seconds per perturbation**,
-about 2,600 output tokens per second per GPU, after about 3 minutes per task to load the model.
-The table scales that rate. Tasks with more perturbations batch more sequences at once and may
-run faster; 8,192-token outputs may run slower, because fewer long sequences fit in GPU memory.
-Time a pilot for your own settings (`seconds_per_perturbation` in `summary.csv`).
+* **1,024 tokens: 0.38 s per sample** (about 2,550 output tokens per second per GPU);
+* **8,192 tokens: 2.9 s per sample** (about 1,400 output tokens per second; samples averaged
+  about 4,100 tokens);
+* **about 4 minutes per task to start**: loading the model and compiling GPU kernels.
 
-| Screen | Output tokens | One GPU | 8 GPUs (8 tasks) |
-|---|---:|---:|---:|
-| 100 drugs x 3 replicates x 1,024 | 0.3 M | ~2 min | - |
-| 15,000 compounds x 1 x 1,024 | 15 M | ~1.6 h | ~12 min |
-| 15,000 compounds x 10 replicates x 1,024 | 154 M | ~16 h | ~2 h |
-| 18,238 K562 knockdowns x 10 replicates x 1,024 | 187 M | ~20 h | ~2.5 h |
-| 20,000 knockdowns x 1 x 8,192 (extrapolated) | 164 M | ~18 h | ~2.2 h |
+Tasks with more perturbations batch more sequences at once and may run faster. Time a pilot for
+your own settings (`seconds_per_perturbation` in `summary.csv`).
 
-Add about 3 minutes per task for loading the model, plus time waiting in the queue. Choose
-shards so each task finishes well within a day: shorter tasks start sooner and resume cheaply.
-`chorus` has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly wait.
+| Screen | Samples | Length | One GPU | 8 GPUs (8 tasks) |
+|---|---:|---:|---:|---:|
+| 14 drugs x 10 replicates (the example) | 140 | 8,192 | ~7 min | - |
+| 100 drugs x 3 replicates | 300 | 1,024 | ~2 min | - |
+| 100 drugs x 10 replicates | 1,000 | 8,192 | ~50 min | ~6 min |
+| 15,000 compounds x 1 replicate | 15,000 | 1,024 | ~1.6 h | ~12 min |
+| 15,000 compounds x 10 replicates | 150,000 | 1,024 | ~16 h | ~2 h |
+| 18,238 K562 knockdowns x 1 replicate | 18,238 | 8,192 | ~15 h | ~2 h |
+| 18,238 K562 knockdowns x 10 replicates | 182,380 | 1,024 | ~20 h | ~2.5 h |
+| 18,238 K562 knockdowns x 10 replicates | 182,380 | 8,192 | ~150 h | ~18 h |
+| 300 shortlisted knockdowns x 10 replicates | 3,000 | 8,192 | ~2.4 h | ~18 min |
+
+Add about 4 minutes per task to start, plus time waiting in the queue. Choose shards so each task
+finishes well within a day: shorter tasks start sooner and resume cheaply. `chorus` has 32 GPUs
+shared by everyone, so arrays wider than a handful of tasks mostly wait.
 
 Storage: with vectors, allow about 0.2 MB per perturbation; `replicates.jsonl` grows with
 replicates and tokens (about 8 KB per 1,024-token sample). `--no-vectors` keeps readouts and

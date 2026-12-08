@@ -53,7 +53,8 @@ exit
 
 source slurm/env.sh && cellgemma_activate
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv \
-  --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 --readout "CD274 B2M"
+  --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 \
+  --max-new-tokens 8192 --readout "CD274 B2M"
 
 # later, once screen-status says "Merged results" (the jobs queue, load the model and run first)
 cellgemma screen-status /fh/fast/lastname_f/cellgemma/runs/$USER/drugs
@@ -81,8 +82,10 @@ docs/               the guide (also builds as a website with mkdocs.yml)
 On 7 December 2026 the [GPU check](docs/check-gpu.md) passed on a `chorus` L40S (harmony06,
 driver 595.91.07): PyTorch with BF16, the Transformers reference path, vLLM's in-process engine
 that batch jobs use, and the vLLM server smoke test. Both engines recovered all eight known
-HDAC-inhibitor response genes in Google's reference example. A 14-drug screen then ran end to
-end on the cluster (two array tasks on `chorus`, the merge on `campus-new`) at 3.85 seconds per
-drug for 10 samples of up to 1,024 tokens. Resuming after a failed task has been tested only
-under a simulated `sbatch`. Run a pilot with your own settings before a large screen, and report
-problems with the details listed in [troubleshooting](docs/troubleshooting.md#getting-help).
+HDAC-inhibitor response genes in Google's reference example. The 14-drug example screen then ran
+end to end on the cluster (two array tasks on `chorus`, the merge on `campus-new`) at 1,024 and
+8,192 tokens, which gave the measured speeds and the output-length guidance in
+[Batch screens](docs/screens.md#choosing-the-output-length). Some paths have not run on the
+cluster yet; see [what has been tested](docs/about.md#what-has-run-on-the-cluster). Run a pilot
+with your own settings before a large screen, and report problems with the details listed in
+[troubleshooting](docs/troubleshooting.md#getting-help).

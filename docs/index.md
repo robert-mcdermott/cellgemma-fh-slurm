@@ -59,7 +59,8 @@ exit
 # 4. Submit a screen; you can log off while it runs
 source slurm/env.sh && cellgemma_activate
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv \
-  --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 --readout "CD274 B2M"
+  --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 \
+  --max-new-tokens 8192 --readout "CD274 B2M"
 
 # 5. Later: the jobs wait in the queue, load the model (a few minutes) and run.
 #    Results exist once squeue no longer lists them and screen-status says "Merged results".

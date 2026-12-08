@@ -17,14 +17,28 @@
 
 * Outputs vary from run to run; replicate spread is the model's variability, not biology.
 * Short outputs (1,024 tokens) cover about the top 512 genes; uncalled genes carry only the
-  baseline.
+  baseline. Use full length (8,192) for readouts and final rankings
+  ([choosing the output length](screens.md#choosing-the-output-length)).
 * Decoders are tied to their assay and dataset; new assays need a retrained decoder.
 * Accuracy falls as questions move away from the training data. There are no independent
   benchmarks yet.
-* The GPU check passed on a `chorus` L40S (harmony06) in December 2026, and a 14-drug screen ran
-  end to end on the cluster (array tasks on `chorus`, merge on `campus-new`) at 3.85 seconds per
-  perturbation. Resuming after a failed task has been tested only under a simulated `sbatch` so
-  far. Run a pilot with your own settings before a large screen.
+* Not everything has run on the cluster yet; see the next section. Run a pilot with your own
+  settings before a large screen.
+
+## What has run on the cluster
+
+As of December 2026:
+
+| Path | On the cluster | Notes |
+|---|---|---|
+| Setup (`slurm/setup.sh`) on maestro | yes | shared lab installation in `/fh/fast` |
+| GPU check (`linux_gpu.py check` and `verify`) | yes | harmony06, driver 595.91.07; all four checks passed |
+| Batch screen: submit, array tasks, merge, `screen-status`, analysis | yes | the 14-drug example at 1,024 and 8,192 tokens |
+| Resuming unfinished tasks (`--resume`) | not yet | tested with a simulated `sbatch` |
+| Single prediction (`slurm/predict_one.sbatch`) | not yet | same engine and command as a screen task |
+| Preprocessing your own `.h5ad` (`slurm/preprocess_control.sbatch`) | not yet | tested on a laptop |
+| JupyterLab and API-server jobs, SSH tunnels | not yet | the server itself passed in the GPU check; tunnels depend on site policy |
+| Apptainer image | not yet | optional route |
 
 ## What is pinned
 

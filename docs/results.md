@@ -70,6 +70,10 @@ Per readout gene `G` (only for genes given with `--readout`):
 * **Mind the size.** Log-fold changes are natural logs: 0.06 is about a 6% change, and residuals
   of a few hundredths are small. A gene the model never calls needs longer outputs
   (`--max-new-tokens 8192`) before it can be ranked.
+* **For changes this small, calls and decoded values can disagree.** In the December 2026 example
+  run, Panobinostat's samples called B2M down 8 times out of 10, yet its decoded value sat slightly
+  above the shared baseline. Treat residuals within a few hundredths of zero as no clear change,
+  whatever the calls say.
 * A z-score ranks a perturbation **relative to the rest of this screen**. These are consistency
   scores, not tests of statistical significance.
 * Check `G_frac_up` / `G_frac_down` and `G_mean_residual` for every hit. A strong candidate is
