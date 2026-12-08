@@ -587,10 +587,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-a-genome-wide-knockdown-screen" class="md-nav__link">
+  <a href="#4-a-genome-wide-knockdown-screen-in-two-stages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. A genome-wide knockdown screen
+        4. A genome-wide knockdown screen, in two stages
       
     </span>
   </a>
@@ -855,10 +855,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-a-genome-wide-knockdown-screen" class="md-nav__link">
+  <a href="#4-a-genome-wide-knockdown-screen-in-two-stages" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. A genome-wide knockdown screen
+        4. A genome-wide knockdown screen, in two stages
       
     </span>
   </a>
@@ -950,67 +950,86 @@ response genes such as <code>H1-0</code>, <code>H3-3B</code> and <code>DHRS2</co
 <p>Fourteen approved drugs with different mechanisms (HDAC, MEK, proteasome, BCL-2, CDK4/6,
 PARP and others), ten samples each, scored on two immune genes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># later: progress per task and the run's jobs in the queue</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span><span class="nv">$RUNS</span>/drugs
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># once screen-status says "Merged results":</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span>--top<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<p><code>scripts/analyze_screen.py</code> shows, for CD274 (PD-L1) and B2M, which drugs' samples called the gene
-and how they rank. In the first cluster run (December 2026) the model never wrote CD274 within
-1,024 tokens for any drug. It called B2M up for four drugs (Erlotinib, Decitabine, Dasatinib and
-Trametinib), but their residuals were within 0.02 of the shared baseline: no strong drug-specific
-change at this output length. To probe genes outside the top ~512, rerun with
-<code>--max-new-tokens 8192</code>. To see whether drugs with the same mechanism look alike, load the residual
-vectors with
+<p>Each task takes about 7 minutes including startup. <code>scripts/analyze_screen.py</code> shows, for CD274
+(PD-L1) and B2M, which drugs' samples called the gene and how they rank. On the cluster in
+December 2026, at full length, the model called CD274 for 5 drugs and B2M for 10 (at 1,024 tokens:
+0 and 4; see <a href="../screens/#choosing-the-output-length">choosing the output length</a>). Every
+drug-specific change was still small, within about 0.025 of the shared baseline (about 2.5%).
+Trametinib raised B2M the most and was called up in all 10 samples. No drug in this panel stands
+out for either gene; a larger panel or your own control cells would be the next step. To see
+whether drugs with the same mechanism look alike, load the residual vectors with
 <code>cellgemma_kit.screen.load_vectors("$RUNS/drugs/merged", field="mean_residual")</code>; the heatmap and
 similarity cells of <code>notebooks/02_virtual_drug_screen.ipynb</code> show one way to plot them.</p>
 <h2 id="3-crispr-knockdowns-in-k562">3. CRISPR knockdowns in K562<a class="headerlink" href="#3-crispr-knockdowns-in-k562" title="Permanent link">&para;</a></h2>
 <p>Twenty single and two dual knockdowns, asking which genes hold back erythroid maturation. MYC
 and its partner MAX should rank high for induction of GYPB and HBG2:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/k562_knockdown_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/k562_small<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"GYPB HBG2"</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"GYPB HBG2"</span>
 </code></pre></div>
+<p>About 15 minutes including startup (220 samples at about 2.9 s each).</p>
 <p>The <code>--decoder k562</code> matters. Without it the default <code>tahoe</code> drug decoder is used, and the check
 stops with <code>decoder tahoe expects drug perturbations</code>.</p>
-<h2 id="4-a-genome-wide-knockdown-screen">4. A genome-wide knockdown screen<a class="headerlink" href="#4-a-genome-wide-knockdown-screen" title="Permanent link">&para;</a></h2>
-<p>First time a 20-gene pilot:</p>
+<h2 id="4-a-genome-wide-knockdown-screen-in-two-stages">4. A genome-wide knockdown screen, in two stages<a class="headerlink" href="#4-a-genome-wide-knockdown-screen-in-two-stages" title="Permanent link">&para;</a></h2>
+<p>Full length with 10 samples for all 18,238 K562 knockdowns would take about 150 GPU-hours. Two
+stages get most of the value for a fraction of that: one full-length sample per knockdown to
+shortlist, then 10 samples for the shortlist.</p>
+<p>First time a 20-gene pilot with the stage 1 settings:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>python<span class="w"> </span>scripts/make_knockdown_screen.py<span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span><span class="w"> </span>--out<span class="w"> </span>pilot_k562.csv
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>pilot_k562.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/k562_pilot<span class="w"> </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span>GYPB
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">1</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span>GYPB
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># when it finishes: median seconds per perturbation on an L40S</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pandas as pd; print(pd.read_csv('</span><span class="nv">$RUNS</span><span class="s2">/k562_pilot/merged/summary.csv')['seconds_per_perturbation'].median())"</span>
 </code></pre></div>
-<p>Then size and prepare the full screen (18,238 genes):</p>
+<p><strong>Stage 1</strong>, every gene with one sample (about 15 GPU-hours, about 2 hours on 8 GPUs):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>scripts/make_knockdown_screen.py<span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--out<span class="w"> </span>genome_wide_k562.csv
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>genome_wide_k562.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome<span class="w"> </span>--shards<span class="w"> </span><span class="m">16</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>--no-vectors<span class="w"> </span>--time<span class="w"> </span><span class="m">24</span>:00:00<span class="w"> </span>--dry-run
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>genome_wide_k562.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/k562_stage1<span class="w"> </span>--shards<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">1</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>--no-vectors<span class="w"> </span>--dry-run
 </code></pre></div>
 <p><code>--dry-run</code> prepares the folder and shows the <code>sbatch</code> commands without submitting. Check that
-perturbations per shard x seconds per perturbation fits comfortably in the time limit (18,238 / 16
-is about 1,140 per shard), then submit it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>slurm/submit_screen.sh<span class="w"> </span>--resume<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome
+perturbations per shard x seconds per perturbation fits comfortably in the time limit (18,238 / 8
+is about 2,280 per shard, under 2 hours at 2.9 s each), then submit it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>slurm/submit_screen.sh<span class="w"> </span>--resume<span class="w"> </span><span class="nv">$RUNS</span>/k562_stage1
 </code></pre></div>
-<p><code>--no-vectors</code> keeps the output small (readouts and top genes only). Leave it out if you need
-every gene's predicted change for every knockdown.</p>
+<p>With one sample there are no z-scores, so the analysis ranks the knockdowns whose sample called
+GYPB by residual. Keep the top 300 as the shortlist:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span><span class="nv">$RUNS</span>/k562_stage1<span class="w"> </span>--csv<span class="w"> </span>stage1_gypb.csv
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>python<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s">import pandas as pd</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s">ids = pd.read_csv("stage1_gypb.csv")["id"].head(300)</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="s">pd.DataFrame({"id": ids, "type": "knockdown", "genes": ids.str.removeprefix("kd_")}).to_csv("stage2_k562.csv", index=False)</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="s">EOF</span>
+</code></pre></div>
+<p><strong>Stage 2</strong>, the shortlist with 10 samples (about 2.4 GPU-hours):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>stage2_k562.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/k562_stage2<span class="w"> </span>--shards<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span>GYPB
+</code></pre></div>
+<p><code>--no-vectors</code> keeps stage 1 small (readouts and top genes only). Leave it out if you need every
+gene's predicted change for every knockdown.</p>
 <h2 id="5-dose-response">5. Dose response<a class="headerlink" href="#5-dose-response" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/dose_response_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/dose<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">5</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"MDM2 CA12"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/dose_response_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/dose<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">5</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"MDM2 CA12"</span>
 </code></pre></div>
 <p>Panobinostat from 10 nM to 5 uM. Check whether MDM2 and CA12 move further from baseline as the
-concentration rises.</p>
+concentration rises. The default 1,024 tokens is enough here: both are among the strongest
+responses to HDAC inhibitors and appeared within 256 tokens in the GPU check.</p>
 <h2 id="6-your-own-control-cells">6. Your own control cells<a class="headerlink" href="#6-your-own-control-cells" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">H5AD</span><span class="o">=</span>/fh/fast/lastname_f/data/a549_screen.h5ad<span class="w"> </span><span class="nv">DECODER</span><span class="o">=</span>tahoe<span class="w"> </span><span class="nv">CONTROL_KEY</span><span class="o">=</span>treatment<span class="w"> </span><span class="nv">CONTROL_VALUE</span><span class="o">=</span>DMSO<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nv">LAYER</span><span class="o">=</span>counts<span class="w"> </span><span class="nv">OUT</span><span class="o">=</span><span class="nv">$RUNS</span>/controls/a549_dmso.json<span class="w"> </span>sbatch<span class="w"> </span>slurm/preprocess_control.sbatch
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># after it finishes, check the gene coverage in cellgemma-preprocess-JOBID.out, then:</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/drugs_own<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--control-json<span class="w"> </span><span class="nv">$RUNS</span>/controls/a549_dmso.json<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span>CD274
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">H5AD</span><span class="o">=</span>/fh/fast/lastname_f/data/a549_screen.h5ad<span class="w"> </span><span class="nv">DECODER</span><span class="o">=</span>tahoe<span class="w"> </span><span class="nv">CONTROL_KEY</span><span class="o">=</span>treatment<span class="w"> </span><span class="nv">CONTROL_VALUE</span><span class="o">=</span>DMSO<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nv">LAYER</span><span class="o">=</span>counts<span class="w"> </span><span class="nv">OUT</span><span class="o">=</span><span class="nv">$RUNS</span>/controls/a549_dmso.json<span class="w"> </span>sbatch<span class="w"> </span>slurm/preprocess_control.sbatch
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># after it finishes, check the gene coverage in cellgemma-preprocess-JOBID.out, then:</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/drugs_own<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--control-json<span class="w"> </span><span class="nv">$RUNS</span>/controls/a549_dmso.json<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span>CD274
 </code></pre></div>
 <p>Details: <a href="../own-cells/">your own control cells</a>.</p>
 <h2 id="7-when-something-goes-wrong">7. When something goes wrong<a class="headerlink" href="#7-when-something-goes-wrong" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome<span class="w">             </span><span class="c1"># which tasks are unfinished</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>less<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome/logs/screen-ARRAYID_7.out<span class="w">      </span><span class="c1"># why task 7 stopped</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>slurm/submit_screen.sh<span class="w"> </span>--resume<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome<span class="w">             </span><span class="c1"># which tasks are unfinished</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>less<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome/logs/screen-ARRAYID_7.out<span class="w">      </span><span class="c1"># why task 7 stopped</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>slurm/submit_screen.sh<span class="w"> </span>--resume<span class="w"> </span><span class="nv">$RUNS</span>/k562_genome
 </code></pre></div>
 <p><code>--resume</code> reruns only unfinished tasks, skips perturbations that already finished, and submits a
 new merge job. It refuses while jobs of the run are still queued or running.</p>
@@ -1018,8 +1037,8 @@ new merge job. It refuses while jobs of the run are still queued or running.</p>
 <p>Add <code>--backend mock</code> to any <code>submit_screen.sh</code> command to run the whole workflow (check, shard,
 array, merge) in a few minutes without loading the model. It still requests the GPU partition.
 Its numbers are synthetic and labeled <code>mock</code> in every file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/mocktest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">2</span><span class="w"> </span>--backend<span class="w"> </span>mock
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/mocktest<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">2</span><span class="w"> </span>--backend<span class="w"> </span>mock
 </code></pre></div>
 
 

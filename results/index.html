@@ -1054,6 +1054,10 @@ finished it says that the results are not ready yet.</p>
 <li><strong>Mind the size.</strong> Log-fold changes are natural logs: 0.06 is about a 6% change, and residuals
   of a few hundredths are small. A gene the model never calls needs longer outputs
   (<code>--max-new-tokens 8192</code>) before it can be ranked.</li>
+<li><strong>For changes this small, calls and decoded values can disagree.</strong> In the December 2026 example
+  run, Panobinostat's samples called B2M down 8 times out of 10, yet its decoded value sat slightly
+  above the shared baseline. Treat residuals within a few hundredths of zero as no clear change,
+  whatever the calls say.</li>
 <li>A z-score ranks a perturbation <strong>relative to the rest of this screen</strong>. These are consistency
   scores, not tests of statistical significance.</li>
 <li>Check <code>G_frac_up</code> / <code>G_frac_down</code> and <code>G_mean_residual</code> for every hit. A strong candidate is

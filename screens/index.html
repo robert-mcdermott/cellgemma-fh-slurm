@@ -523,6 +523,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-the-output-length" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing the output length
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizing-shards-and-time-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -910,6 +921,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-the-output-length" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing the output length
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizing-shards-and-time-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1044,7 +1066,7 @@ speed on an L40S with your settings. Use it to choose shards and time limits
 (<a href="#sizing-shards-and-time-limits">sizing</a>).</p>
 <h2 id="4-submit-the-screen">4. Submit the screen<a class="headerlink" href="#4-submit-the-screen" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Screen check passed: 14 perturbations (14 drug) on tahoe:95_006_105-lib_1873, 10 replicate(s) ...
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Prepared /fh/fast/lastname_f/cellgemma/runs/you/drugs with 2 shard(s).
@@ -1105,7 +1127,7 @@ speed on an L40S with your settings. Use it to choose shards and time limits
 <tr>
 <td><code>--max-new-tokens T</code></td>
 <td>1024</td>
-<td>about the top 512 genes; 8192 is full length and about 8 times slower</td>
+<td>1,024 is quick and covers about the top 512 genes; 8192 is full length (<a href="#choosing-the-output-length">choosing the output length</a>)</td>
 </tr>
 <tr>
 <td><code>--readout "G1 G2"</code></td>
@@ -1200,61 +1222,153 @@ folder is submitted the same way.</p>
 <p>To stop a run, cancel the job IDs listed in <code>jobs.log</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>scancel<span class="w"> </span><span class="m">41234567</span><span class="w"> </span><span class="m">41234568</span>
 </code></pre></div>
+<h2 id="choosing-the-output-length">Choosing the output length<a class="headerlink" href="#choosing-the-output-length" title="Permanent link">&para;</a></h2>
+<p><code>--max-new-tokens</code> decides how many genes the model writes in each sample, and therefore which
+readout genes can be scored at all: a gene the model never writes carries only the shared
+baseline. The 14-drug example ran on the cluster at both lengths (December 2026, 10 samples per
+drug, readouts CD274 and B2M):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">1,024 tokens</th>
+<th style="text-align: right;">8,192 tokens (full length)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Genes written per sample (median)</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1,806</td>
+</tr>
+<tr>
+<td>Samples cut off at the limit</td>
+<td style="text-align: right;">89%</td>
+<td style="text-align: right;">36%</td>
+</tr>
+<tr>
+<td>Drugs whose samples called CD274</td>
+<td style="text-align: right;">0 of 14</td>
+<td style="text-align: right;">5 of 14</td>
+</tr>
+<tr>
+<td>Drugs whose samples called B2M</td>
+<td style="text-align: right;">4 of 14</td>
+<td style="text-align: right;">10 of 14</td>
+</tr>
+<tr>
+<td>GPU time per drug</td>
+<td style="text-align: right;">3.8 s</td>
+<td style="text-align: right;">29 s</td>
+</tr>
+</tbody>
+</table>
+<p>At full length most samples end on their own (about 4,100 tokens on average), so 8,192 costs
+about 7.6 times the GPU time of 1,024.</p>
+<ul>
+<li><strong>Use 8,192 (full length)</strong> when readout genes matter, for whole-transcriptome signatures
+  (similarity, clustering) and for final rankings. It is Google's evaluation setting. Screens of
+  hundreds of perturbations take minutes to a few GPU-hours.</li>
+<li><strong>Use 1,024 for quick looks</strong>: checking the pipeline, each perturbation's strongest responders
+  (<code>top_up</code>, <code>top_down</code>), or readout genes known to respond strongly. Genes outside a
+  perturbation's top ~500 changes are not scored: no drug's samples called CD274 at 1,024.</li>
+<li><strong>Large screens: two stages.</strong> Run every perturbation at full length with one sample to
+  shortlist, then the top few hundred at full length with 10 samples
+  (<a href="../examples/#4-a-genome-wide-knockdown-screen-in-two-stages">worked example</a>). Full length
+  with 10 samples for all 18,238 K562 knockdowns would take about 150 GPU-hours.</li>
+<li><strong>Check the pilot.</strong> If a readout gene is baseline-only for most perturbations, or most samples
+  hit the limit, raise the length before the full screen.</li>
+</ul>
 <h2 id="sizing-shards-and-time-limits">Sizing shards and time limits<a class="headerlink" href="#sizing-shards-and-time-limits" title="Permanent link">&para;</a></h2>
-<p>Run time is dominated by generated tokens: about 2 per gene, so <code>--max-new-tokens 1024</code> returns
-the top ~512 genes, and the total is roughly perturbations x replicates x tokens. The check
-prints this maximum.</p>
-<p><strong>Measured speed.</strong> The first screen on the cluster (December 2026: 14 drugs, 10 samples of up to
-1,024 tokens, two tasks of 7 drugs each on L40S GPUs) took <strong>3.85 seconds per perturbation</strong>,
-about 2,600 output tokens per second per GPU, after about 3 minutes per task to load the model.
-The table scales that rate. Tasks with more perturbations batch more sequences at once and may
-run faster; 8,192-token outputs may run slower, because fewer long sequences fit in GPU memory.
-Time a pilot for your own settings (<code>seconds_per_perturbation</code> in <code>summary.csv</code>).</p>
+<p>Run time is set by the number of samples (perturbations x replicates) and their length. Measured
+on <code>chorus</code> L40S GPUs in December 2026 (two tasks of 7 drugs, 10 samples each):</p>
+<ul>
+<li><strong>1,024 tokens: 0.38 s per sample</strong> (about 2,550 output tokens per second per GPU);</li>
+<li><strong>8,192 tokens: 2.9 s per sample</strong> (about 1,400 output tokens per second; samples averaged
+  about 4,100 tokens);</li>
+<li><strong>about 4 minutes per task to start</strong>: loading the model and compiling GPU kernels.</li>
+</ul>
+<p>Tasks with more perturbations batch more sequences at once and may run faster. Time a pilot for
+your own settings (<code>seconds_per_perturbation</code> in <code>summary.csv</code>).</p>
 <table>
 <thead>
 <tr>
 <th>Screen</th>
-<th style="text-align: right;">Output tokens</th>
+<th style="text-align: right;">Samples</th>
+<th style="text-align: right;">Length</th>
 <th style="text-align: right;">One GPU</th>
 <th style="text-align: right;">8 GPUs (8 tasks)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>100 drugs x 3 replicates x 1,024</td>
-<td style="text-align: right;">0.3 M</td>
+<td>14 drugs x 10 replicates (the example)</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">~7 min</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>100 drugs x 3 replicates</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1,024</td>
 <td style="text-align: right;">~2 min</td>
 <td style="text-align: right;">-</td>
 </tr>
 <tr>
-<td>15,000 compounds x 1 x 1,024</td>
-<td style="text-align: right;">15 M</td>
+<td>100 drugs x 10 replicates</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">~50 min</td>
+<td style="text-align: right;">~6 min</td>
+</tr>
+<tr>
+<td>15,000 compounds x 1 replicate</td>
+<td style="text-align: right;">15,000</td>
+<td style="text-align: right;">1,024</td>
 <td style="text-align: right;">~1.6 h</td>
 <td style="text-align: right;">~12 min</td>
 </tr>
 <tr>
-<td>15,000 compounds x 10 replicates x 1,024</td>
-<td style="text-align: right;">154 M</td>
+<td>15,000 compounds x 10 replicates</td>
+<td style="text-align: right;">150,000</td>
+<td style="text-align: right;">1,024</td>
 <td style="text-align: right;">~16 h</td>
 <td style="text-align: right;">~2 h</td>
 </tr>
 <tr>
-<td>18,238 K562 knockdowns x 10 replicates x 1,024</td>
-<td style="text-align: right;">187 M</td>
+<td>18,238 K562 knockdowns x 1 replicate</td>
+<td style="text-align: right;">18,238</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">~15 h</td>
+<td style="text-align: right;">~2 h</td>
+</tr>
+<tr>
+<td>18,238 K562 knockdowns x 10 replicates</td>
+<td style="text-align: right;">182,380</td>
+<td style="text-align: right;">1,024</td>
 <td style="text-align: right;">~20 h</td>
 <td style="text-align: right;">~2.5 h</td>
 </tr>
 <tr>
-<td>20,000 knockdowns x 1 x 8,192 (extrapolated)</td>
-<td style="text-align: right;">164 M</td>
+<td>18,238 K562 knockdowns x 10 replicates</td>
+<td style="text-align: right;">182,380</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">~150 h</td>
 <td style="text-align: right;">~18 h</td>
-<td style="text-align: right;">~2.2 h</td>
+</tr>
+<tr>
+<td>300 shortlisted knockdowns x 10 replicates</td>
+<td style="text-align: right;">3,000</td>
+<td style="text-align: right;">8,192</td>
+<td style="text-align: right;">~2.4 h</td>
+<td style="text-align: right;">~18 min</td>
 </tr>
 </tbody>
 </table>
-<p>Add about 3 minutes per task for loading the model, plus time waiting in the queue. Choose
-shards so each task finishes well within a day: shorter tasks start sooner and resume cheaply.
-<code>chorus</code> has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly wait.</p>
+<p>Add about 4 minutes per task to start, plus time waiting in the queue. Choose shards so each task
+finishes well within a day: shorter tasks start sooner and resume cheaply. <code>chorus</code> has 32 GPUs
+shared by everyone, so arrays wider than a handful of tasks mostly wait.</p>
 <p>Storage: with vectors, allow about 0.2 MB per perturbation; <code>replicates.jsonl</code> grows with
 replicates and tokens (about 8 KB per 1,024-token sample). <code>--no-vectors</code> keeps readouts and
 top genes only.</p>

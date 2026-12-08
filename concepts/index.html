@@ -998,8 +998,11 @@ predicted log-fold change therefore includes a part every perturbation shares. <
 perturbations on the residual</strong>, not only on the total change.</p>
 <p><strong>The output is truncated by design.</strong> The model writes about 2 tokens per gene (<code>+</code> and the
 symbol). With <code>--max-new-tokens 1024</code> you get roughly the top 512 genes; 8,192 tokens is a
-full-length prediction (Google's evaluation setting) and takes about 8 times longer. A gene the
-model never wrote in a sample gets only the baseline value from the decoder for that sample.</p>
+full-length prediction (Google's evaluation setting). On the cluster, full-length samples wrote a
+median of about 1,800 genes and mostly ended before the limit, at about 7.6 times the GPU time of
+1,024. A gene the model never wrote in a sample gets only the baseline value from the decoder for
+that sample, so short outputs can leave readout genes unscored
+(<a href="../screens/#choosing-the-output-length">choosing the output length</a>).</p>
 <h2 id="perturbations">Perturbations<a class="headerlink" href="#perturbations" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

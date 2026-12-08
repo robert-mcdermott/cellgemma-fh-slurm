@@ -912,13 +912,14 @@ in the next pages. Replace <code>lastname_f</code> with your lab's folder name.<
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># 4. Submit a screen; you can log off while it runs</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nb">source</span><span class="w"> </span>slurm/env.sh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cellgemma_activate
 <a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--out<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs<span class="w"> </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="c1"># 5. Later: the jobs wait in the queue, load the model (a few minutes) and run.</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1">#    Results exist once squeue no longer lists them and screen-status says "Merged results".</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>squeue<span class="w"> </span>-u<span class="w"> </span><span class="nv">$USER</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span>--out<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs<span class="w"> </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span>--max-new-tokens<span class="w"> </span><span class="m">8192</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># 5. Later: the jobs wait in the queue, load the model (a few minutes) and run.</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="c1">#    Results exist once squeue no longer lists them and screen-status says "Merged results".</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>squeue<span class="w"> </span>-u<span class="w"> </span><span class="nv">$USER</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>python<span class="w"> </span>scripts/analyze_screen.py<span class="w"> </span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span>/drugs
 </code></pre></div>
 <h2 id="read-the-guide-in-this-order">Read the guide in this order<a class="headerlink" href="#read-the-guide-in-this-order" title="Permanent link">&para;</a></h2>
 <table>

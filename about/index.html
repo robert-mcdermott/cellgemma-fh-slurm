@@ -714,6 +714,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-has-run-on-the-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What has run on the cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-pinned" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -861,6 +872,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-has-run-on-the-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What has run on the cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-is-pinned" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -981,15 +1003,67 @@
 <ul>
 <li>Outputs vary from run to run; replicate spread is the model's variability, not biology.</li>
 <li>Short outputs (1,024 tokens) cover about the top 512 genes; uncalled genes carry only the
-  baseline.</li>
+  baseline. Use full length (8,192) for readouts and final rankings
+  (<a href="../screens/#choosing-the-output-length">choosing the output length</a>).</li>
 <li>Decoders are tied to their assay and dataset; new assays need a retrained decoder.</li>
 <li>Accuracy falls as questions move away from the training data. There are no independent
   benchmarks yet.</li>
-<li>The GPU check passed on a <code>chorus</code> L40S (harmony06) in December 2026, and a 14-drug screen ran
-  end to end on the cluster (array tasks on <code>chorus</code>, merge on <code>campus-new</code>) at 3.85 seconds per
-  perturbation. Resuming after a failed task has been tested only under a simulated <code>sbatch</code> so
-  far. Run a pilot with your own settings before a large screen.</li>
+<li>Not everything has run on the cluster yet; see the next section. Run a pilot with your own
+  settings before a large screen.</li>
 </ul>
+<h2 id="what-has-run-on-the-cluster">What has run on the cluster<a class="headerlink" href="#what-has-run-on-the-cluster" title="Permanent link">&para;</a></h2>
+<p>As of December 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>On the cluster</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup (<code>slurm/setup.sh</code>) on maestro</td>
+<td>yes</td>
+<td>shared lab installation in <code>/fh/fast</code></td>
+</tr>
+<tr>
+<td>GPU check (<code>linux_gpu.py check</code> and <code>verify</code>)</td>
+<td>yes</td>
+<td>harmony06, driver 595.91.07; all four checks passed</td>
+</tr>
+<tr>
+<td>Batch screen: submit, array tasks, merge, <code>screen-status</code>, analysis</td>
+<td>yes</td>
+<td>the 14-drug example at 1,024 and 8,192 tokens</td>
+</tr>
+<tr>
+<td>Resuming unfinished tasks (<code>--resume</code>)</td>
+<td>not yet</td>
+<td>tested with a simulated <code>sbatch</code></td>
+</tr>
+<tr>
+<td>Single prediction (<code>slurm/predict_one.sbatch</code>)</td>
+<td>not yet</td>
+<td>same engine and command as a screen task</td>
+</tr>
+<tr>
+<td>Preprocessing your own <code>.h5ad</code> (<code>slurm/preprocess_control.sbatch</code>)</td>
+<td>not yet</td>
+<td>tested on a laptop</td>
+</tr>
+<tr>
+<td>JupyterLab and API-server jobs, SSH tunnels</td>
+<td>not yet</td>
+<td>the server itself passed in the GPU check; tunnels depend on site policy</td>
+</tr>
+<tr>
+<td>Apptainer image</td>
+<td>not yet</td>
+<td>optional route</td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-is-pinned">What is pinned<a class="headerlink" href="#what-is-pinned" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
