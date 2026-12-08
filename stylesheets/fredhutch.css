@@ -1,0 +1,116 @@
+/* Fred Hutch brand for the MkDocs Material site (https://brand.fredhutch.org).
+   Palette and type stack from the brand guidelines; Circular and Tiempos Headline render
+   only where licensed and installed, otherwise the approved fallbacks apply. */
+
+:root {
+  --fh-navy: #18365D;
+  --fh-dark-navy: #112345;
+  --fh-teal: #0A799A;
+  --fh-bright-blue: #00ABC8;
+  --fh-light-grey: #F4F4F4;
+  --fh-border: #E6E6E6;
+  --fh-font-display: "Tiempos Headline", "Times New Roman", Georgia, serif;
+  --fh-font-body: "Circular", Aptos, Arial, Helvetica, sans-serif;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--fh-navy);
+  --md-primary-fg-color--light: var(--fh-teal);
+  --md-primary-fg-color--dark: var(--fh-dark-navy);
+  --md-primary-bg-color: #FFFFFF;
+  --md-accent-fg-color: var(--fh-teal);
+  --md-typeset-a-color: var(--fh-teal);
+  --md-default-fg-color: var(--fh-dark-navy);
+  --md-typeset-color: var(--fh-dark-navy);
+  --md-code-bg-color: var(--fh-light-grey);
+  --md-code-fg-color: var(--fh-dark-navy);
+  --md-footer-bg-color: var(--fh-navy);
+  --md-footer-bg-color--dark: var(--fh-dark-navy);
+  --md-text-font-family: var(--fh-font-body);
+  --md-mermaid-font-family: var(--fh-font-body);
+  --md-mermaid-node-bg-color: var(--fh-light-grey);
+  --md-mermaid-node-fg-color: var(--fh-dark-navy);
+  --md-mermaid-edge-color: var(--fh-teal);
+  --md-mermaid-label-bg-color: #FFFFFF;
+  --md-mermaid-label-fg-color: var(--fh-dark-navy);
+}
+
+body, input, .md-typeset {
+  font-family: var(--fh-font-body);
+}
+
+.md-typeset {
+  color: var(--fh-dark-navy);
+  line-height: 1.6;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--fh-font-display);
+  color: var(--fh-navy);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.md-typeset h1 {
+  margin-bottom: 0.6em;
+}
+
+/* Links: bold Teal on light backgrounds */
+.md-typeset a {
+  color: var(--fh-teal);
+  font-weight: 700;
+}
+
+.md-typeset a:focus-visible {
+  outline: 2px solid var(--fh-teal);
+  outline-offset: 2px;
+}
+
+/* Header: Fred Hutch Navy with the reverse white logo at its ideal width (168 px wide,
+   40 px tall), above the brand minimum of 144 px, with room around it. */
+.md-header__button.md-logo {
+  margin: 0.4rem 0.6rem;
+  padding: 0;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 40px;
+  width: auto;
+}
+
+.md-header__title {
+  font-family: var(--fh-font-body);
+}
+
+/* Research-use notes and other quotes: Teal edge, full-contrast text */
+.md-typeset blockquote {
+  border-left: 0.2rem solid var(--fh-teal);
+  color: var(--fh-dark-navy);
+  background: var(--fh-light-grey);
+  padding: 0.6em 1em;
+}
+
+/* Tables: Light Grey header and banding, Dark Navy text */
+.md-typeset table:not([class]) th {
+  background-color: var(--fh-light-grey);
+  color: var(--fh-dark-navy);
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(even) {
+  background-color: #FAFAFA;
+}
+
+.md-typeset table:not([class]) {
+  border: 1px solid var(--fh-border);
+}
+
+/* Footer links: bold white, underlined */
+.md-footer a,
+.md-footer-meta a {
+  color: #FFFFFF;
+  font-weight: 700;
+  text-decoration: underline;
+}

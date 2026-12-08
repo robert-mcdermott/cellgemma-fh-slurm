@@ -1,0 +1,1366 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Run Google DeepMind's CellGemma as batch jobs on Fred Hutch's SLURM cluster, as a regular user.">
+      
+      
+      
+      
+        <link rel="prev" href="../first-job/">
+      
+      
+        <link rel="next" href="../results/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Batch screens - CellGemma on the Fred Hutch cluster</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/fredhutch.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#batch-screens" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CellGemma on the Fred Hutch cluster" class="md-header__button md-logo" aria-label="CellGemma on the Fred Hutch cluster" data-md-component="logo">
+      
+  <img src="../assets/fredhutch-primary-reverse-white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CellGemma on the Fred Hutch cluster
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Batch screens
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/robert-mcdermott/cellgemma-fh-slurm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cellgemma-fh-slurm
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CellGemma on the Fred Hutch cluster" class="md-nav__button md-logo" aria-label="CellGemma on the Fred Hutch cluster" data-md-component="logo">
+      
+  <img src="../assets/fredhutch-primary-reverse-white.png" alt="logo">
+
+    </a>
+    CellGemma on the Fred Hutch cluster
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/robert-mcdermott/cellgemma-fh-slurm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cellgemma-fh-slurm
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../before-you-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Before you start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CellGemma concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One-time setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../check-gpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check the GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first batch job
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batch screens
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batch screens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-write-the-screen-csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Write the screen CSV
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-check-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Check it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-run-a-pilot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Run a pilot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-submit-the-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Submit the screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-run-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The run folder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-monitor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Monitor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-when-tasks-fail-or-reach-the-time-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. When tasks fail or reach the time limit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sizing-shards-and-time-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sizing shards and time limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-scripts-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the scripts run
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../own-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own control cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interactive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limits, sources and maintenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-write-the-screen-csv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Write the screen CSV
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-check-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Check it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-run-a-pilot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Run a pilot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-submit-the-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Submit the screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-run-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The run folder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-monitor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Monitor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-when-tasks-fail-or-reach-the-time-limit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. When tasks fail or reach the time limit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sizing-shards-and-time-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sizing shards and time limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-scripts-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the scripts run
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="batch-screens">Batch screens<a class="headerlink" href="#batch-screens" title="Permanent link">&para;</a></h1>
+<p>A screen is a CSV of perturbations run against one control cell. <code>slurm/submit_screen.sh</code> runs
+the whole batch workflow with one command on a login node:</p>
+<ol>
+<li><strong>Checks</strong> the CSV, decoder, control cell and readout genes without a GPU, so mistakes fail
+   in seconds instead of after hours in the queue. It refuses rows whose type does not match the
+   decoder, for example knockdowns with the default <code>tahoe</code> drug decoder.</li>
+<li><strong>Prepares</strong> a run folder: a copy of the CSV, the shards, and <code>run.env</code> with every setting.</li>
+<li><strong>Submits an array job</strong>: one task per shard, each on one L40S, running vLLM in the job.</li>
+<li><strong>Submits a merge job</strong> on a CPU node that waits for the whole array. It merges only when
+   every shard is complete, then writes the ranked <code>merged/summary.csv</code>.</li>
+</ol>
+<p>Every command on this page runs on a login node with the environment loaded:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>~/cellgemma-fh-slurm
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>module<span class="w"> </span>purge
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">source</span><span class="w"> </span>slurm/env.sh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cellgemma_activate
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">RUNS</span><span class="o">=</span>/fh/fast/lastname_f/cellgemma/runs/<span class="nv">$USER</span><span class="w">      </span><span class="c1"># your run folders</span>
+</code></pre></div>
+<h2 id="1-write-the-screen-csv">1. Write the screen CSV<a class="headerlink" href="#1-write-the-screen-csv" title="Permanent link">&para;</a></h2>
+<p>One row per perturbation. The header names the columns; order does not matter, and extra
+columns (such as notes or a mechanism of action) are ignored.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>unique name for the row. Optional, but needed when the same drug appears at several doses</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>drug</code>, <code>knockdown</code>, <code>activation</code>, <code>cytokine</code>, <code>clinical</code> or <code>raw</code></td>
+</tr>
+<tr>
+<td><code>name</code>, <code>smiles</code>, <code>concentration</code>, <code>unit</code></td>
+<td>drugs; <code>unit</code> defaults to <code>uM</code>. Combinations: separate values with <code>;</code></td>
+</tr>
+<tr>
+<td><code>genes</code></td>
+<td>gene symbols for genetic perturbations and cytokines. Combinations: <code>MYC+MAX</code></td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>raw</code> only: pre-formatted perturbation text</td>
+</tr>
+</tbody>
+</table>
+<p>Drugs (<code>examples/screens/drug_screen_example.csv</code> has 14):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>id,type,name,smiles,concentration,unit
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>panobinostat_0.5uM,drug,Panobinostat,Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1,0.5,uM
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>vorinostat_0.5uM,drug,Vorinostat,O=C(CCCCCCC(=O)Nc1ccccc1)NO,0.5,uM
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>pano_vorino,drug,Panobinostat;Vorinostat,Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1;O=C(CCCCCCC(=O)Nc1ccccc1)NO,0.1;0.5,uM
+</code></pre></div>
+<p>Knockdowns (<code>examples/screens/k562_knockdown_example.csv</code> has 22), including a dual knockdown:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>id,type,genes
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>kd_MYC,knockdown,MYC
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>kd_MAX,knockdown,MAX
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>kd_MYC_MAX,knockdown,MYC+MAX
+</code></pre></div>
+<p>Tools for building CSVs:</p>
+<ul>
+<li><code>cellgemma smiles Panobinostat Vorinostat</code> looks drugs up in PubChem and prints RDKit
+  canonical SMILES (this sends the names to PubChem).</li>
+<li><code>python scripts/make_knockdown_screen.py --decoder k562 --out genome_wide_k562.csv</code> writes a
+  knockdown screen of every gene that has a knowledge-graph sentence and a decoder entry
+  (18,238 genes for K562). Add <code>--limit 20</code> for a pilot, or <code>--genes-file my_genes.txt</code> for
+  your own list (one symbol per line).</li>
+</ul>
+<h2 id="2-check-it">2. Check it<a class="headerlink" href="#2-check-it" title="Permanent link">&para;</a></h2>
+<p>Submission checks automatically, but you can check while editing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cellgemma<span class="w"> </span>screen<span class="w"> </span>--check<span class="w"> </span>--perturbations<span class="w"> </span>my_screen.csv<span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--readout<span class="w"> </span>GYPB<span class="w"> </span>HBG2<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Screen check passed: 22 perturbations (22 knockdown) on k562:GGGACCTGTCATGGCC-1, 10 replicate(s) of
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>up to 1024 tokens, readouts: GYPB HBG2. At most 225,280 output tokens.
+</code></pre></div>
+<p>A failure names the problem and, for a bad row, its line number: an unknown gene, a gene without a
+knowledge-graph sentence, a missing SMILES, a duplicate <code>id</code>, a readout gene the decoder does not
+know, or a decoder that does not match the rows' type.</p>
+<h2 id="3-run-a-pilot">3. Run a pilot<a class="headerlink" href="#3-run-a-pilot" title="Permanent link">&para;</a></h2>
+<p>Time 20 perturbations before a large screen:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>scripts/make_knockdown_screen.py<span class="w"> </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--limit<span class="w"> </span><span class="m">20</span><span class="w"> </span>--out<span class="w"> </span>pilot_k562.csv
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>pilot_k562.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/pilot<span class="w"> </span>--shards<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>--decoder<span class="w"> </span>k562<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--readout<span class="w"> </span>GYPB
+</code></pre></div>
+<p>When it finishes, <code>seconds_per_perturbation</code> in <code>$RUNS/pilot/merged/summary.csv</code> is the real
+speed on an L40S with your settings. Use it to choose shards and time limits
+(<a href="#sizing-shards-and-time-limits">sizing</a>).</p>
+<h2 id="4-submit-the-screen">4. Submit the screen<a class="headerlink" href="#4-submit-the-screen" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>slurm/submit_screen.sh<span class="w"> </span>--csv<span class="w"> </span>examples/screens/drug_screen_example.csv<span class="w"> </span>--out<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>--shards<span class="w"> </span><span class="m">2</span><span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--replicates<span class="w"> </span><span class="m">10</span><span class="w"> </span>--max-new-tokens<span class="w"> </span><span class="m">1024</span><span class="w"> </span>--readout<span class="w"> </span><span class="s2">"CD274 B2M"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Screen check passed: 14 perturbations (14 drug) on tahoe:95_006_105-lib_1873, 10 replicate(s) ...
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>Prepared /fh/fast/lastname_f/cellgemma/runs/you/drugs with 2 shard(s).
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>Submitted /fh/fast/lastname_f/cellgemma/runs/you/drugs
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>  array job 41234567 (tasks 0-1), merge job 41234568 (runs when the array finishes)
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>Monitor:   squeue -u you
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Progress:  source .../slurm/env.sh &amp;&amp; cellgemma_activate &amp;&amp; cellgemma screen-status .../drugs
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>Logs:      .../drugs/logs/
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>Results:   .../drugs/merged/summary.csv after the merge job finishes
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>If tasks fail or reach the time limit: slurm/submit_screen.sh --resume .../drugs
+</code></pre></div>
+<p>You can log off now.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--csv FILE</code></td>
+<td>required</td>
+<td>the screen definition</td>
+</tr>
+<tr>
+<td><code>--out RUN_DIR</code></td>
+<td>required</td>
+<td>a new, empty run folder (in your lab storage)</td>
+</tr>
+<tr>
+<td><code>--shards N</code></td>
+<td>4</td>
+<td>array tasks, one GPU each; at most the number of rows</td>
+</tr>
+<tr>
+<td><code>--decoder NAME</code></td>
+<td>from <code>--control-json</code>, else <code>tahoe</code></td>
+<td>must match the perturbation type</td>
+</tr>
+<tr>
+<td><code>--cell-index I</code></td>
+<td>0</td>
+<td>bundled control cell (0-99 for <code>tahoe</code> and <code>k562</code>)</td>
+</tr>
+<tr>
+<td><code>--control-json FILE</code></td>
+<td>none</td>
+<td>your own control profile (<a href="../own-cells/">own cells</a>)</td>
+</tr>
+<tr>
+<td><code>--replicates R</code></td>
+<td>10</td>
+<td>independent samples per perturbation</td>
+</tr>
+<tr>
+<td><code>--max-new-tokens T</code></td>
+<td>1024</td>
+<td>about the top 512 genes; 8192 is full length and about 8 times slower</td>
+</tr>
+<tr>
+<td><code>--readout "G1 G2"</code></td>
+<td>none</td>
+<td>genes scored and ranked across the screen. Choose them now; they cannot be added later</td>
+</tr>
+<tr>
+<td><code>--seed S</code></td>
+<td>1000</td>
+<td>base seed; task <em>i</em> uses S + <em>i</em>, recorded in each task's <code>provenance.json</code></td>
+</tr>
+<tr>
+<td><code>--no-vectors</code></td>
+<td>off</td>
+<td>skip full log-fold-change vectors (they take about 0.1-0.2 MB per perturbation)</td>
+</tr>
+<tr>
+<td><code>--chunk-size N</code></td>
+<td>256</td>
+<td>perturbations per checkpoint</td>
+</tr>
+<tr>
+<td><code>--time HH:MM:SS</code></td>
+<td>24:00:00</td>
+<td>time limit per task (<code>chorus</code> allows up to 5 days)</td>
+</tr>
+<tr>
+<td><code>--backend NAME</code></td>
+<td><code>vllm</code></td>
+<td><code>transformers</code> is the slow reference path; <code>mock</code> runs the pipeline without the model</td>
+</tr>
+<tr>
+<td><code>--allow-decoder-mismatch</code></td>
+<td>off</td>
+<td>accept rows whose type differs from the decoder's (rarely right)</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>off</td>
+<td>check and prepare the folder, print the <code>sbatch</code> commands, submit nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Extra <code>sbatch</code> options for both jobs go in <code>SBATCH_ARGS</code>, for example an e-mail when the merge
+finishes or fails:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">SBATCH_ARGS</span><span class="o">=</span><span class="s2">"--mail-type=END,FAIL --mail-user=you@fredhutch.org"</span><span class="w"> </span>slurm/submit_screen.sh<span class="w"> </span>...
+</code></pre></div>
+<h2 id="5-the-run-folder">5. The run folder<a class="headerlink" href="#5-the-run-folder" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>runs/you/drugs/
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>  input.csv              copy of the submitted CSV
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>  run.env                settings read by every task, resubmission and the merge
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  shards/shard_NNN.csv   one per array task
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>  out_NNN/               each task's results, written as it goes (resumable)
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>  logs/                  screen-ARRAYID_TASK.out and merge-JOBID.out
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>  jobs.log               submitted job IDs
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>  merged/                summary.csv, rows.jsonl, replicates.jsonl, vectors/, provenance.json
+</code></pre></div>
+<h2 id="6-monitor">6. Monitor<a class="headerlink" href="#6-monitor" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>squeue<span class="w"> </span>-u<span class="w"> </span><span class="nv">$USER</span><span class="w">                          </span><span class="c1"># queued (PD) and running (R) jobs</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>cellgemma<span class="w"> </span>screen-status<span class="w"> </span><span class="nv">$RUNS</span>/drugs<span class="w">      </span><span class="c1"># perturbations done per task</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>tail<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUNS</span>/drugs/logs/screen-*_0.out<span class="w">  </span><span class="c1"># one task's log</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>task      done      of  state
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>0            7       7  done
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>1            3       7  partial
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>10 of 14 perturbations done in 2 task(s).
+</code></pre></div>
+<p>A task's log shows the node and GPU, then <code>[screen] N/M perturbations complete</code> after each
+checkpoint. To see why a job is still pending: <code>squeue -j JOBID -o "%.18i %.9T %.30r"</code>.</p>
+<p>When the merge job finishes, read <a href="../results/">the results</a>.</p>
+<h2 id="7-when-tasks-fail-or-reach-the-time-limit">7. When tasks fail or reach the time limit<a class="headerlink" href="#7-when-tasks-fail-or-reach-the-time-limit" title="Permanent link">&para;</a></h2>
+<p>Each task saves its results every <code>--chunk-size</code> perturbations. If a task stops early (time
+limit, node failure, cancellation), the merge job lists the unfinished tasks and exits with an
+error instead of merging. Read the task's log in <code>logs/</code>, fix any real problem, then:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>slurm/submit_screen.sh<span class="w"> </span>--resume<span class="w"> </span><span class="nv">$RUNS</span>/drugs
+</code></pre></div>
+<p><code>--resume</code> resubmits only the unfinished tasks, with the settings in <code>run.env</code>, plus a new merge
+job. Finished perturbations are skipped. It refuses while any job of that run is still queued
+or running, because two jobs writing one shard would corrupt it. When everything is done but
+not merged, it submits only the merge; when everything is merged, it says so. A <code>--dry-run</code>
+folder is submitted the same way.</p>
+<p>To stop a run, cancel the job IDs listed in <code>jobs.log</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>scancel<span class="w"> </span><span class="m">41234567</span><span class="w"> </span><span class="m">41234568</span>
+</code></pre></div>
+<h2 id="sizing-shards-and-time-limits">Sizing shards and time limits<a class="headerlink" href="#sizing-shards-and-time-limits" title="Permanent link">&para;</a></h2>
+<p>Run time is dominated by generated tokens: about 2 per gene, so <code>--max-new-tokens 1024</code> returns
+the top ~512 genes, and the total is roughly perturbations x replicates x tokens. The check
+prints this maximum. The table uses a planning figure of 1,500 output tokens per second per
+L40S. It has not been measured on the cluster yet, so replace it with your pilot's
+<code>seconds_per_perturbation</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th style="text-align: right;">Output tokens</th>
+<th style="text-align: right;">One GPU</th>
+<th style="text-align: right;">8 GPUs (8 tasks)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 drugs x 3 replicates x 1,024</td>
+<td style="text-align: right;">0.3 M</td>
+<td style="text-align: right;">~4 min</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>15,000 compounds x 1 x 1,024</td>
+<td style="text-align: right;">15 M</td>
+<td style="text-align: right;">~3 h</td>
+<td style="text-align: right;">~25 min</td>
+</tr>
+<tr>
+<td>15,000 compounds x 10 replicates x 1,024</td>
+<td style="text-align: right;">154 M</td>
+<td style="text-align: right;">~28 h</td>
+<td style="text-align: right;">~3.5 h</td>
+</tr>
+<tr>
+<td>18,238 K562 knockdowns x 10 replicates x 1,024</td>
+<td style="text-align: right;">187 M</td>
+<td style="text-align: right;">~35 h</td>
+<td style="text-align: right;">~4.5 h</td>
+</tr>
+<tr>
+<td>20,000 knockdowns x 1 x 8,192</td>
+<td style="text-align: right;">164 M</td>
+<td style="text-align: right;">~30 h</td>
+<td style="text-align: right;">~4 h</td>
+</tr>
+</tbody>
+</table>
+<p>Choose shards so each task finishes well within a day: shorter tasks start sooner and resume
+cheaply. <code>chorus</code> has 32 GPUs shared by everyone, so arrays wider than a handful of tasks mostly
+wait. Each task also spends a few minutes loading the model.</p>
+<p>Storage: with vectors, allow about 0.2 MB per perturbation; <code>replicates.jsonl</code> grows with
+replicates and tokens (about 8 KB per 1,024-token sample). <code>--no-vectors</code> keeps readouts and
+top genes only.</p>
+<h2 id="what-the-scripts-run">What the scripts run<a class="headerlink" href="#what-the-scripts-run" title="Permanent link">&para;</a></h2>
+<p>For reference, the manual equivalent of <code>submit_screen.sh</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>cellgemma<span class="w"> </span>screen<span class="w"> </span>--check<span class="w"> </span>--perturbations<span class="w"> </span>screen.csv<span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--readout<span class="w"> </span>CD274
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>cellgemma<span class="w"> </span>shard<span class="w"> </span>screen.csv<span class="w"> </span>--shards<span class="w"> </span><span class="m">4</span><span class="w"> </span>--out<span class="w"> </span>runs/run1/shards
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="nv">DECODER</span><span class="o">=</span>tahoe<span class="w"> </span><span class="nv">REPLICATES</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="nv">READOUT</span><span class="o">=</span><span class="s2">"CD274"</span><span class="w"> </span>sbatch<span class="w"> </span>--array<span class="o">=</span><span class="m">0</span>-3<span class="w"> </span>slurm/screen_task.sbatch<span class="w"> </span>runs/run1
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># after the array finishes:</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nv">READOUT</span><span class="o">=</span><span class="s2">"CD274"</span><span class="w"> </span>sbatch<span class="w"> </span>slurm/merge_screen.sbatch<span class="w"> </span>runs/run1
+</code></pre></div>
+<p>Without <code>run.env</code>, <code>slurm/screen_task.sbatch</code> reads its settings from the environment, so
+resubmitting a task (<code>sbatch --array=3 ...</code>) needs the same variables. Each task runs
+<code>cellgemma screen --backend vllm ...</code> on its shard; re-running the same command resumes. The
+merge names every shard explicitly, so a missing task cannot drop out silently.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../first-job/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Your first batch job">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Your first batch job
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../results/" class="md-footer__link md-footer__link--next" aria-label="Next: Reading the results">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Reading the results
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Research use only. CellGemma predictions are hypotheses that need laboratory validation.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "toc.follow", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

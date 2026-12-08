@@ -1,0 +1,1387 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Run Google DeepMind's CellGemma as batch jobs on Fred Hutch's SLURM cluster, as a regular user.">
+      
+      
+      
+      
+        <link rel="prev" href="../examples/">
+      
+      
+        <link rel="next" href="../troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Command reference - CellGemma on the Fred Hutch cluster</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/fredhutch.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#command-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CellGemma on the Fred Hutch cluster" class="md-header__button md-logo" aria-label="CellGemma on the Fred Hutch cluster" data-md-component="logo">
+      
+  <img src="../assets/fredhutch-primary-reverse-white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CellGemma on the Fred Hutch cluster
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Command reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/robert-mcdermott/cellgemma-fh-slurm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cellgemma-fh-slurm
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CellGemma on the Fred Hutch cluster" class="md-nav__button md-logo" aria-label="CellGemma on the Fred Hutch cluster" data-md-component="logo">
+      
+  <img src="../assets/fredhutch-primary-reverse-white.png" alt="logo">
+
+    </a>
+    CellGemma on the Fred Hutch cluster
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/robert-mcdermott/cellgemma-fh-slurm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    cellgemma-fh-slurm
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../before-you-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Before you start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CellGemma concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    One-time setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../check-gpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check the GPU node
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-job/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first batch job
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../screens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Batch screens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../own-cells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your own control cells
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interactive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interactive work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#settings-slurmenvsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings (slurm/env.sh)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#job-scripts-slurm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job scripts (slurm/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Job scripts (slurm/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#submit_screensh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        submit_screen.sh
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-cellgemma-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cellgemma command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-scripts-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python scripts (scripts/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-toolkit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python toolkit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../about/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limits, sources and maintenance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#settings-slurmenvsh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings (slurm/env.sh)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#job-scripts-slurm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job scripts (slurm/)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Job scripts (slurm/)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#submit_screensh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        submit_screen.sh
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-cellgemma-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The cellgemma command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-scripts-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python scripts (scripts/)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-toolkit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python toolkit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="command-reference">Command reference<a class="headerlink" href="#command-reference" title="Permanent link">&para;</a></h1>
+<h2 id="settings-slurmenvsh">Settings (<code>slurm/env.sh</code>)<a class="headerlink" href="#settings-slurmenvsh" title="Permanent link">&para;</a></h2>
+<p>Load with <code>source slurm/env.sh &amp;&amp; cellgemma_activate</code>. Set the first two in <code>~/.bashrc</code> or in
+the file itself; the others have working defaults.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CELLGEMMA_VENV</code></td>
+<td><code>/fh/fast/CHANGE_ME/...</code></td>
+<td>the Python environment (lab storage)</td>
+</tr>
+<tr>
+<td><code>CELLGEMMA_MODEL_DIR</code></td>
+<td><code>/fh/fast/CHANGE_ME/...</code></td>
+<td>the model download (lab storage)</td>
+</tr>
+<tr>
+<td><code>CELLGEMMA_BACKEND</code></td>
+<td><code>vllm</code></td>
+<td>engine for <code>cellgemma predict</code>/<code>screen</code> and the notebooks</td>
+</tr>
+<tr>
+<td><code>CELLGEMMA_SIF</code></td>
+<td>empty</td>
+<td>an Apptainer image to run instead of the environment</td>
+</tr>
+<tr>
+<td><code>CELLGEMMA_EXTRA_BINDS</code></td>
+<td>empty</td>
+<td>extra comma-separated folders to bind into the image</td>
+</tr>
+<tr>
+<td><code>VLLM_CACHE_ROOT</code>, <code>HF_HOME</code></td>
+<td>in <code>$TMPDIR</code></td>
+<td>job-local caches</td>
+</tr>
+<tr>
+<td><code>HF_HUB_OFFLINE</code></td>
+<td><code>1</code></td>
+<td>jobs never contact Hugging Face</td>
+</tr>
+<tr>
+<td><code>VLLM_NO_USAGE_STATS</code>, <code>DO_NOT_TRACK</code></td>
+<td><code>1</code></td>
+<td>vLLM sends no usage statistics</td>
+</tr>
+<tr>
+<td><code>CELLGEMMA_REPO</code></td>
+<td>this checkout</td>
+<td>where job scripts find the repository</td>
+</tr>
+</tbody>
+</table>
+<p>Functions: <code>cellgemma_activate</code> (activate the environment and use this checkout's toolkit),
+<code>cellgemma_exec CMD</code> (run a command in the environment or the image), <code>cellgemma_cli ARGS</code>
+(run the <code>cellgemma</code> command the same way).</p>
+<h2 id="job-scripts-slurm">Job scripts (<code>slurm/</code>)<a class="headerlink" href="#job-scripts-slurm" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Runs on</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup.sh [--yes]</code></td>
+<td>login node or CPU job</td>
+<td>installs the environment and downloads the model (<a href="../setup/">setup</a>)</td>
+</tr>
+<tr>
+<td><code>submit_screen.sh</code></td>
+<td>login node</td>
+<td>checks, shards and submits a screen with its merge job; <code>--resume RUN_DIR</code> resubmits unfinished tasks</td>
+</tr>
+<tr>
+<td><code>screen_task.sbatch RUN_DIR</code></td>
+<td><code>chorus</code>, 1 L40S, 8 CPUs, 24 h</td>
+<td>one shard of a screen (submitted as an array)</td>
+</tr>
+<tr>
+<td><code>merge_screen.sbatch RUN_DIR</code></td>
+<td><code>campus-new</code>, 2 CPUs, 2 h</td>
+<td>merges a finished screen into <code>RUN_DIR/merged</code></td>
+</tr>
+<tr>
+<td><code>predict_one.sbatch</code></td>
+<td><code>chorus</code>, 1 L40S, 1 h</td>
+<td>one prediction to JSON; copy and edit for your own</td>
+</tr>
+<tr>
+<td><code>preprocess_control.sbatch</code></td>
+<td><code>campus-new</code>, 4 CPUs, 2 h</td>
+<td>builds a control profile from an <code>.h5ad</code> (settings in environment variables)</td>
+</tr>
+<tr>
+<td><code>jupyter.sbatch</code></td>
+<td><code>chorus</code>, 1 L40S, 4 h</td>
+<td>JupyterLab on the node (<a href="../interactive/">interactive</a>)</td>
+</tr>
+<tr>
+<td><code>vllm_server.sbatch</code></td>
+<td><code>chorus</code>, 1 L40S, 8 h</td>
+<td>vLLM's API server on the node</td>
+</tr>
+<tr>
+<td><code>build_apptainer.sh PATH.sif</code></td>
+<td>login node</td>
+<td>pulls the vLLM container image (optional)</td>
+</tr>
+</tbody>
+</table>
+<p>Change a job's resources on the command line, which overrides the script's <code>#SBATCH</code> lines, for
+example <code>sbatch --time=08:00:00 slurm/predict_one.sbatch</code>.</p>
+<h3 id="submit_screensh"><code>submit_screen.sh</code><a class="headerlink" href="#submit_screensh" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>submit_screen.sh --csv FILE --out RUN_DIR [options]   start a new screen
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>submit_screen.sh --resume RUN_DIR                       resubmit unfinished tasks and the merge
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--shards N</code></td>
+<td>4</td>
+<td>array tasks, one GPU each</td>
+</tr>
+<tr>
+<td><code>--decoder NAME</code></td>
+<td>profile's, else <code>tahoe</code></td>
+<td>decoder</td>
+</tr>
+<tr>
+<td><code>--cell-index I</code></td>
+<td>0</td>
+<td>bundled control cell</td>
+</tr>
+<tr>
+<td><code>--control-json FILE</code></td>
+<td>none</td>
+<td>your own control profile</td>
+</tr>
+<tr>
+<td><code>--replicates R</code></td>
+<td>10</td>
+<td>samples per perturbation</td>
+</tr>
+<tr>
+<td><code>--max-new-tokens T</code></td>
+<td>1024</td>
+<td>tokens per sample</td>
+</tr>
+<tr>
+<td><code>--readout "G1 G2"</code></td>
+<td>none</td>
+<td>genes scored and ranked across the screen</td>
+</tr>
+<tr>
+<td><code>--seed S</code></td>
+<td>1000</td>
+<td>base seed; task <em>i</em> uses S + <em>i</em></td>
+</tr>
+<tr>
+<td><code>--no-vectors</code></td>
+<td>off</td>
+<td>skip whole-genome vectors</td>
+</tr>
+<tr>
+<td><code>--chunk-size N</code></td>
+<td>256</td>
+<td>perturbations per checkpoint</td>
+</tr>
+<tr>
+<td><code>--time HH:MM:SS</code></td>
+<td>24:00:00</td>
+<td>time limit per task</td>
+</tr>
+<tr>
+<td><code>--backend NAME</code></td>
+<td><code>vllm</code></td>
+<td><code>vllm</code>, <code>transformers</code> or <code>mock</code></td>
+</tr>
+<tr>
+<td><code>--allow-decoder-mismatch</code></td>
+<td>off</td>
+<td>accept rows whose type differs from the decoder's</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>off</td>
+<td>prepare and print, submit nothing</td>
+</tr>
+<tr>
+<td><code>SBATCH_ARGS="..."</code> (environment)</td>
+<td>none</td>
+<td>extra <code>sbatch</code> options for both jobs</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-cellgemma-command">The <code>cellgemma</code> command<a class="headerlink" href="#the-cellgemma-command" title="Permanent link">&para;</a></h2>
+<p>Run <code>cellgemma COMMAND --help</code> for every option.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Needs a GPU</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cellgemma info [--controls]</code></td>
+<td>no</td>
+<td>lists the 13 decoders (and bundled control cells)</td>
+</tr>
+<tr>
+<td><code>cellgemma kg GENE</code></td>
+<td>no</td>
+<td>prints a gene's knowledge-graph sentence</td>
+</tr>
+<tr>
+<td><code>cellgemma prompt ...</code></td>
+<td>no</td>
+<td>prints the exact prompt for a perturbation and control</td>
+</tr>
+<tr>
+<td><code>cellgemma smiles NAME ...</code></td>
+<td>no</td>
+<td>looks drugs up in PubChem and prints canonical SMILES (sends names to PubChem)</td>
+</tr>
+<tr>
+<td><code>cellgemma predict ...</code></td>
+<td>yes</td>
+<td>predicts one perturbation</td>
+</tr>
+<tr>
+<td><code>cellgemma screen --check ...</code></td>
+<td>no</td>
+<td>validates a screen CSV, decoder, control and readouts</td>
+</tr>
+<tr>
+<td><code>cellgemma screen ...</code></td>
+<td>yes</td>
+<td>runs or resumes a screen in one process</td>
+</tr>
+<tr>
+<td><code>cellgemma shard CSV --shards N --out DIR</code></td>
+<td>no</td>
+<td>splits a screen CSV for an array job</td>
+</tr>
+<tr>
+<td><code>cellgemma merge-screens --out DIR [--readout G ...] -- SHARD_DIR ...</code></td>
+<td>no</td>
+<td>merges finished shards</td>
+</tr>
+<tr>
+<td><code>cellgemma screen-status RUN_DIR [--json \| --incomplete] [--require-complete]</code></td>
+<td>no</td>
+<td>progress per task</td>
+</tr>
+<tr>
+<td><code>cellgemma preprocess ...</code></td>
+<td>no</td>
+<td>builds control profiles from an <code>.h5ad</code></td>
+</tr>
+</tbody>
+</table>
+<p>Common options for <code>predict</code> and <code>screen</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--backend</code></td>
+<td><code>$CELLGEMMA_BACKEND</code></td>
+<td><code>vllm</code> (in-process, batched), <code>transformers</code> (reference), <code>openai</code> (a server), <code>mock</code> (synthetic)</td>
+</tr>
+<tr>
+<td><code>--hf-model PATH</code></td>
+<td><code>$CELLGEMMA_MODEL_DIR</code></td>
+<td>model folder for <code>vllm</code> and <code>transformers</code></td>
+</tr>
+<tr>
+<td><code>--gpu-memory-utilization F</code></td>
+<td>0.90</td>
+<td>share of GPU memory vLLM may use</td>
+</tr>
+<tr>
+<td><code>--base-url URL</code>, <code>--model NAME</code></td>
+<td><code>$CELLGEMMA_BASE_URL</code>, <code>cellgemma-e4b</code></td>
+<td>the server for <code>openai</code> (API key from <code>$CELLGEMMA_API_KEY</code>)</td>
+</tr>
+<tr>
+<td><code>--decoder</code>, <code>--cell-index</code>, <code>--control-json</code></td>
+<td><code>tahoe</code>, 0</td>
+<td>the control cell</td>
+</tr>
+<tr>
+<td><code>--replicates</code>, <code>--max-new-tokens</code>, <code>--temperature</code>, <code>--seed</code></td>
+<td>3 (predict and screen), 1024, 0.7, none</td>
+<td>sampling</td>
+</tr>
+</tbody>
+</table>
+<p>Perturbation options for <code>predict</code> and <code>prompt</code>: <code>--drug NAME --smiles S --concentration C
+[--unit uM]</code>, <code>--knockdown GENE [GENE ...]</code>, <code>--activation GENE ...</code>, <code>--cytokine GENE ...</code>,
+<code>--clinical NAME</code>, <code>--raw-text TEXT_OR_FILE</code>.</p>
+<p><code>screen</code> adds <code>--perturbations CSV</code>, <code>--out DIR</code>, <code>--readout GENE ...</code>, <code>--chunk-size</code>,
+<code>--no-vectors</code>, <code>--check</code> and <code>--allow-decoder-mismatch</code>. <code>predict</code> adds <code>--top N</code>,
+<code>--readout GENE ...</code> and <code>--out FILE.json</code>.</p>
+<h2 id="python-scripts-scripts">Python scripts (<code>scripts/</code>)<a class="headerlink" href="#python-scripts-scripts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux_gpu.py check \| setup \| verify</code></td>
+<td>requirements report, installation, GPU verification (<a href="../setup/">setup</a>, <a href="../check-gpu/">GPU check</a>)</td>
+</tr>
+<tr>
+<td><code>make_knockdown_screen.py --decoder D --out CSV [--limit N] [--genes-file F]</code></td>
+<td>knockdown or activation screen CSVs</td>
+</tr>
+<tr>
+<td><code>analyze_screen.py MERGED_DIR [--readout G ...] [--top N] [--csv OUT]</code></td>
+<td>run quality and top hits</td>
+</tr>
+<tr>
+<td><code>download_model.py --local-dir DIR [--helpers-only]</code></td>
+<td>the pinned model download (setup runs it)</td>
+</tr>
+<tr>
+<td><code>smoke_test.py [--base-url URL]</code></td>
+<td>checks a vLLM server end to end</td>
+</tr>
+<tr>
+<td><code>benchmark_vllm.py --concurrency 1 8 32 --out FILE</code></td>
+<td>measures a server's throughput</td>
+</tr>
+</tbody>
+</table>
+<h2 id="python-toolkit">Python toolkit<a class="headerlink" href="#python-toolkit" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">cellgemma_kit</span><span class="w"> </span><span class="kn">import</span> <span class="n">CellGemma</span><span class="p">,</span> <span class="n">make_backend</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">cellgemma_kit.screen</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_screen</span><span class="p">,</span> <span class="n">load_vectors</span><span class="p">,</span> <span class="n">screen_status</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">cg</span> <span class="o">=</span> <span class="n">CellGemma</span><span class="p">(</span><span class="n">make_backend</span><span class="p">(</span><span class="s2">"vllm"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"/fh/fast/lastname_f/cellgemma/models/cellgemma-e4b"</span><span class="p">))</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">control</span> <span class="o">=</span> <span class="n">cg</span><span class="o">.</span><span class="n">control</span><span class="p">(</span><span class="s2">"tahoe"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>                 <span class="c1"># bundled A549 cell 0</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># your own: from cellgemma_kit.controls import ControlProfile; ControlProfile.load("profile.json", cg.store)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">pert</span> <span class="o">=</span> <span class="n">cg</span><span class="o">.</span><span class="n">drug</span><span class="p">(</span><span class="s2">"Panobinostat"</span><span class="p">,</span> <span class="s2">"Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">result</span> <span class="o">=</span> <span class="n">cg</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">pert</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">replicates</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">result</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">(</span><span class="n">top</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>                      <span class="c1"># consensus genes</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">result</span><span class="o">.</span><span class="n">readout</span><span class="p">(</span><span class="s2">"MDM2"</span><span class="p">)</span>                           <span class="c1"># one gene's predicted change and consistency</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">vorinostat</span> <span class="o">=</span> <span class="n">cg</span><span class="o">.</span><span class="n">drug</span><span class="p">(</span><span class="s2">"Vorinostat"</span><span class="p">,</span> <span class="s2">"O=C(CCCCCCC(=O)Nc1ccccc1)NO"</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">results</span> <span class="o">=</span> <span class="n">cg</span><span class="o">.</span><span class="n">predict_many</span><span class="p">([</span><span class="n">pert</span><span class="p">,</span> <span class="n">vorinostat</span><span class="p">],</span> <span class="n">control</span><span class="p">,</span> <span class="n">replicates</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>   <span class="c1"># batched in one call</span>
+</code></pre></div>
+<p>Other perturbations: <code>cg.knockdown("MYC", "MAX")</code>, <code>cg.activation(...)</code>, <code>cg.cytokine("IFNG")</code>,
+<code>cg.clinical("anti-PD-1")</code>, <code>cg.raw(text)</code>, and <code>cg.from_spec(row)</code> for a CSV row.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../examples/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Worked examples">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Worked examples
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Research use only. CellGemma predictions are hypotheses that need laboratory validation.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "navigation.top", "navigation.indexes", "toc.follow", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
