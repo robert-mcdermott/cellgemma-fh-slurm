@@ -54,6 +54,10 @@ exit
 source slurm/env.sh && cellgemma_activate
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv \
   --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 --readout "CD274 B2M"
+
+# later, once screen-status says "Merged results" (the jobs queue, load the model and run first)
+cellgemma screen-status /fh/fast/lastname_f/cellgemma/runs/$USER/drugs
+python scripts/analyze_screen.py /fh/fast/lastname_f/cellgemma/runs/$USER/drugs
 ```
 
 ## Repository layout

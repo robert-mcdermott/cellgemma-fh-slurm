@@ -24,6 +24,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -286,6 +289,30 @@ def cmd_merge(args: argparse.Namespace) -> None:
     print(f"Summary: {merge_screens(args.shard_dirs, args.out, args.readout or [])}")
 
 
+def _queued_jobs(run_dir: str | Path) -> list[dict[str, str]] | None:
+    """The run's jobs still in the SLURM queue, from its jobs.log and ``squeue``.
+
+    Returns None when that cannot be known (no jobs.log, no squeue, or squeue failed). The job
+    calling this (for example the merge job) is left out.
+    """
+    log = Path(run_dir) / "jobs.log"
+    if not log.is_file() or not shutil.which("squeue"):
+        return None
+    ids = set(re.findall(r"(?:array|merge)=(\d+)", log.read_text()))
+    try:
+        out = subprocess.run(["squeue", "--me", "--noheader", "--format=%F|%i|%T|%R"],
+                             capture_output=True, text=True, timeout=60, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    me = os.environ.get("SLURM_JOB_ID")
+    jobs = []
+    for line in out.splitlines():
+        parts = [x.strip() for x in line.split("|")]
+        if len(parts) == 4 and parts[0] in ids and me not in (parts[0], parts[1]):
+            jobs.append({"job": parts[1], "state": parts[2], "where": parts[3]})
+    return jobs
+
+
 def cmd_status(args: argparse.Namespace) -> None:
     from .screen import screen_status
 
@@ -302,10 +329,21 @@ def cmd_status(args: argparse.Namespace) -> None:
         for t in status["tasks"]:
             print(f"{t['task']:<6}{t['done']:>8}{t['expected']:>8}  {t['state']}")
         print(f"\n{status['done']:,} of {status['expected']:,} perturbations done in {len(status['tasks'])} task(s).")
+        queued = None if status["merged"] else _queued_jobs(args.run_dir)
+        if queued:
+            print("\nJobs of this run in the queue:")
+            for j in queued:
+                print(f"  {j['job']:<16}{j['state']:<12}{j['where']}")
         if status["merged"]:
             print(f"Merged results: {Path(args.run_dir) / 'merged' / 'summary.csv'}")
         elif status["complete"]:
-            print("All tasks are done. The merge job writes merged/summary.csv.")
+            print("All tasks are done. The merge job writes merged/summary.csv when it runs.")
+        elif queued:
+            print("Tasks are still queued or running. Check again later; the merge job writes "
+                  "merged/summary.csv when they finish.")
+        elif queued == []:
+            print(f"Unfinished tasks: {','.join(map(str, status['incomplete']))}, and no job of this run is in "
+                  "the queue. Read their logs, then resubmit them with: slurm/submit_screen.sh --resume " + str(args.run_dir))
         else:
             print(f"Unfinished tasks: {','.join(map(str, status['incomplete']))}. If no job for this run is still "
                   "queued or running, resubmit them with: slurm/submit_screen.sh --resume " + str(args.run_dir))

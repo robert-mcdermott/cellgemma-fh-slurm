@@ -13,12 +13,14 @@ When the merge job finishes, the run folder's `merged/` folder holds the whole s
 ## Quick summary
 
 ```bash
-python scripts/analyze_screen.py $RUNS/drugs/merged --top 10
-python scripts/analyze_screen.py $RUNS/kd/merged --readout GYPB --top 25 --csv top_gypb.csv
+python scripts/analyze_screen.py $RUNS/drugs --top 10
+python scripts/analyze_screen.py $RUNS/kd --readout GYPB --top 25 --csv top_gypb.csv
 ```
 
-It prints run quality (median genes called per sample, the share of samples that hit the token
-limit), then each readout's highest and lowest z-scores, and optionally writes the ranked table.
+It takes the run folder (or its `merged/` folder) and prints run quality (median genes called per
+sample, the share of samples that hit the token limit), then each readout's highest and lowest
+z-scores, and optionally writes the ranked table. Before the merge job has finished it says that
+the results are not ready yet.
 
 ## `summary.csv` columns
 

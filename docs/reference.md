@@ -106,7 +106,7 @@ Perturbation options for `predict` and `prompt`: `--drug NAME --smiles S --conce
 |---|---|
 | `linux_gpu.py check \| setup \| verify` | requirements report, installation, GPU verification ([setup](setup.md), [GPU check](check-gpu.md)) |
 | `make_knockdown_screen.py --decoder D --out CSV [--limit N] [--genes-file F]` | knockdown or activation screen CSVs |
-| `analyze_screen.py MERGED_DIR [--readout G ...] [--top N] [--csv OUT]` | run quality and top hits |
+| `analyze_screen.py RUN_DIR [--readout G ...] [--top N] [--csv OUT]` | run quality and top hits, once the merge job has finished |
 | `download_model.py --local-dir DIR [--helpers-only]` | the pinned model download (setup runs it) |
 | `smoke_test.py [--base-url URL]` | checks a vLLM server end to end |
 | `benchmark_vllm.py --concurrency 1 8 32 --out FILE` | measures a server's throughput |

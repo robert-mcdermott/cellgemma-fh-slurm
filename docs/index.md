@@ -56,12 +56,16 @@ srun --partition=chorus --gpus=l40s:1 --cpus-per-task=8 --time=01:00:00 --pty ba
 source slurm/env.sh && cellgemma_activate && python scripts/linux_gpu.py verify
 exit
 
-# 4. Submit a screen and collect the ranked results later
+# 4. Submit a screen; you can log off while it runs
 source slurm/env.sh && cellgemma_activate
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv \
   --out /fh/fast/lastname_f/cellgemma/runs/$USER/drugs --shards 2 --replicates 10 --readout "CD274 B2M"
+
+# 5. Later: the jobs wait in the queue, load the model (a few minutes) and run.
+#    Results exist once squeue no longer lists them and screen-status says "Merged results".
+squeue -u $USER
 cellgemma screen-status /fh/fast/lastname_f/cellgemma/runs/$USER/drugs
-python scripts/analyze_screen.py /fh/fast/lastname_f/cellgemma/runs/$USER/drugs/merged
+python scripts/analyze_screen.py /fh/fast/lastname_f/cellgemma/runs/$USER/drugs
 ```
 
 ## Read the guide in this order

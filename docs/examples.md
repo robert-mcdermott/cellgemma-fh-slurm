@@ -31,8 +31,10 @@ PARP and others), ten samples each, scored on two immune genes:
 ```bash
 slurm/submit_screen.sh --csv examples/screens/drug_screen_example.csv --out $RUNS/drugs \
   --shards 2 --decoder tahoe --replicates 10 --readout "CD274 B2M"
-cellgemma screen-status $RUNS/drugs                 # later: progress per task
-python scripts/analyze_screen.py $RUNS/drugs/merged --top 5
+# later: progress per task and the run's jobs in the queue
+cellgemma screen-status $RUNS/drugs
+# once screen-status says "Merged results":
+python scripts/analyze_screen.py $RUNS/drugs --top 5
 ```
 
 `merged/summary.csv` ranks the drugs by their effect on CD274 (PD-L1) relative to the rest of the

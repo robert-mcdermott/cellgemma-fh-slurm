@@ -19,13 +19,20 @@ import pandas as pd
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("merged", type=Path, help="The merged folder (or any screen folder with summary.csv)")
+    ap.add_argument("merged", type=Path, help="The run folder or its merged folder (any screen folder with summary.csv)")
     ap.add_argument("--readout", nargs="+", default=[], help="Readout genes (default: all in the summary)")
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--csv", help="Also write the ranked hits for the first readout gene here")
     args = ap.parse_args()
 
-    df = pd.read_csv(args.merged / "summary.csv")
+    summary = next((d / "summary.csv" for d in (args.merged, args.merged / "merged") if (d / "summary.csv").is_file()), None)
+    if summary is None:
+        run = args.merged.parent if args.merged.name == "merged" else args.merged
+        if (run / "shards").is_dir():
+            sys.exit(f"No merged results yet in {run / 'merged'}. The merge job writes them after every task "
+                     f"finishes. Check progress with:\n  squeue -u $USER\n  cellgemma screen-status {run}")
+        sys.exit(f"No summary.csv in {args.merged}. Give a screen's run folder or its merged folder.")
+    df = pd.read_csv(summary)
     print(f"{len(df):,} perturbations, {int(df['n_replicates'].iloc[0])} replicate(s) each, backend "
           f"{', '.join(df['backend'].unique())}")
     print(f"Genes called per sample: median {df['mean_genes_called'].median():.0f}. "

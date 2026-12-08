@@ -214,3 +214,45 @@ def test_setup_refuses_placeholder_paths(tmp_path):
     result = subprocess.run(["bash", str(ROOT / "slurm/setup.sh"), "--yes"], env=env,
                             capture_output=True, text=True, cwd=tmp_path)
     assert result.returncode == 1 and "Set CELLGEMMA_VENV to a folder you can write" in result.stderr
+
+
+def test_screen_status_lists_the_runs_queued_jobs(tmp_path, monkeypatch, capsys):
+    csv = tmp_path / "screen.csv"
+    csv.write_text("id,type,genes\n" + "".join(f"kd{i},knockdown,GENE00{i}\n" for i in range(4)))
+    run = tmp_path / "run"
+    shard_csv(csv, 2, run / "shards")
+    (run / "jobs.log").write_text("2026-12-07 23:40:00 array=13736216 tasks=0-1 merge=13736217\n")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "squeue").write_text('#!/bin/bash\ncat "$FAKE_SQUEUE_OUT"\n')
+    (bin_dir / "squeue").chmod(0o755)
+    queue = tmp_path / "queue.txt"
+    queue.write_text("13736217|13736217|PENDING|(Dependency)\n13736216|13736216_1|RUNNING|harmony07\n"
+                     "99999|99999|RUNNING|harmony01\n")                       # someone else's run
+    monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("FAKE_SQUEUE_OUT", str(queue))
+    monkeypatch.delenv("SLURM_JOB_ID", raising=False)
+    cli.main(["screen-status", str(run)])
+    out = capsys.readouterr().out
+    assert "13736216_1      RUNNING     harmony07" in out and "(Dependency)" in out and "99999" not in out
+    assert "Tasks are still queued or running" in out and "--resume" not in out
+    monkeypatch.setenv("SLURM_JOB_ID", "13736217")                    # the merge job checking itself
+    queue.write_text("13736217|13736217|RUNNING|node1\n")
+    cli.main(["screen-status", str(run)])
+    out = capsys.readouterr().out
+    assert "no job of this run is in the queue" in out and "--resume" in out
+
+
+def test_analyze_screen_explains_missing_results(tmp_path):
+    run = tmp_path / "run"
+    (run / "shards").mkdir(parents=True)
+    script = ROOT / "scripts/analyze_screen.py"
+    result = subprocess.run([sys.executable, str(script), str(run / "merged")], capture_output=True, text=True)
+    assert result.returncode and "No merged results yet" in result.stderr and "screen-status" in result.stderr
+    (run / "merged").mkdir()
+    (run / "merged" / "summary.csv").write_text(
+        "id,label,kind,backend,n_replicates,mean_genes_called,frac_truncated,G_frac_up,G_z,G_mean_lfc,"
+        "G_frac_down,G_baseline_only\nkd1,kd: A,knockdown,mock,2,32,0.0,0.5,1.2,0.1,0.0,False\n")
+    ok = subprocess.run([sys.executable, str(script), str(run)], capture_output=True, text=True)  # the run folder works too
+    assert ok.returncode == 0, ok.stderr
+    assert "1 perturbations" in ok.stdout and "All scored perturbations" in ok.stdout

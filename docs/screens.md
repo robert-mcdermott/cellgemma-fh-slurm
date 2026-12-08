@@ -166,12 +166,21 @@ task      done      of  state
 1            3       7  partial
 
 10 of 14 perturbations done in 2 task(s).
+
+Jobs of this run in the queue:
+  41234567_1      RUNNING     harmony07
+  41234568        PENDING     (Dependency)
+Tasks are still queued or running. Check again later; the merge job writes merged/summary.csv when they finish.
 ```
 
-A task's log shows the node and GPU, then `[screen] N/M perturbations complete` after each
-checkpoint. To see why a job is still pending: `squeue -j JOBID -o "%.18i %.9T %.30r"`.
+Right after you submit, every task shows `not started` while the jobs wait in the queue and load
+the model (a few minutes). The merge job stays `PENDING` with reason `(Dependency)` until every
+task has ended. A task's log shows the node and GPU, then `[screen] N/M perturbations complete`
+after each checkpoint. To see why a job is still pending: `squeue -j JOBID -o "%.18i %.9T %.30r"`.
 
-When the merge job finishes, read [the results](results.md).
+**Results exist only after the merge job finishes**, when `screen-status` prints
+`Merged results`. Then read [the results](results.md). If tasks are unfinished and none of the
+run's jobs is in the queue any more, `screen-status` says so: see the next section.
 
 ## 7. When tasks fail or reach the time limit
 
