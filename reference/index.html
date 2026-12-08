@@ -974,12 +974,12 @@ the file itself; the others have working defaults.</p>
 <tbody>
 <tr>
 <td><code>setup.sh [--yes]</code></td>
-<td>login node or CPU job</td>
+<td>maestro or a CPU job</td>
 <td>installs the environment and downloads the model (<a href="../setup/">setup</a>)</td>
 </tr>
 <tr>
 <td><code>submit_screen.sh</code></td>
-<td>login node</td>
+<td>maestro</td>
 <td>checks, shards and submits a screen with its merge job; <code>--resume RUN_DIR</code> resubmits unfinished tasks</td>
 </tr>
 <tr>
@@ -1014,7 +1014,7 @@ the file itself; the others have working defaults.</p>
 </tr>
 <tr>
 <td><code>build_apptainer.sh PATH.sif</code></td>
-<td>login node</td>
+<td>maestro</td>
 <td>pulls the vLLM container image (optional)</td>
 </tr>
 </tbody>

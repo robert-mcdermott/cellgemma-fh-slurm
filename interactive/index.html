@@ -970,7 +970,7 @@ predictions, put them in a CSV and use <code>cellgemma screen --backend vllm --p
 <code>03_your_own_control_cells</code>.</p>
 <h3 id="allowed-only-if-you-can-ssh-to-the-node">Allowed only if you can SSH to the node<a class="headerlink" href="#allowed-only-if-you-can-ssh-to-the-node" title="Permanent link">&para;</a></h3>
 <p>Jupyter listens on the compute node's private loopback address. You reach it with an SSH tunnel
-through rhino to the node running your job. Ask Scientific Computing whether SSH to a node
+through maestro to the node running your job. Ask Scientific Computing whether SSH to a node
 running your job is permitted. If it is not, use the shell above or batch jobs. Never make the
 server listen on the cluster network.</p>
 <h3 id="1-start-the-job">1. Start the job<a class="headerlink" href="#1-start-the-job" title="Permanent link">&para;</a></h3>
@@ -983,7 +983,7 @@ server listen on the cluster network.</p>
 </code></pre></div>
 <h3 id="2-open-a-tunnel-from-your-laptop">2. Open a tunnel from your laptop<a class="headerlink" href="#2-open-a-tunnel-from-your-laptop" title="Permanent link">&para;</a></h3>
 <p>In a terminal on your laptop (on campus or on the VPN):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'Your rhino login (for example you@rhino): '</span><span class="w"> </span>jump
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'Your maestro login (for example you@maestro): '</span><span class="w"> </span>jump
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'You at the compute node (for example you@harmony3, CELLGEMMA_NODE): '</span><span class="w"> </span>target
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">read</span><span class="w"> </span>-rp<span class="w"> </span><span class="s1">'CELLGEMMA_PORT from the info file: '</span><span class="w"> </span>port
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>ssh<span class="w"> </span>-N<span class="w"> </span>-o<span class="w"> </span><span class="nv">ExitOnForwardFailure</span><span class="o">=</span>yes<span class="w"> </span>-J<span class="w"> </span><span class="s2">"</span><span class="nv">$jump</span><span class="s2">"</span><span class="w"> </span>-L<span class="w"> </span><span class="s2">"127.0.0.1:18888:127.0.0.1:</span><span class="nv">$port</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$target</span><span class="s2">"</span>

@@ -867,18 +867,18 @@
 <p>This page lists what you need and the cluster facts that shape every command in this guide.</p>
 <h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>A Fred Hutch cluster account</strong> that can log in to rhino and submit jobs with <code>sbatch</code>,
-  <code>srun</code>, <code>squeue</code> and <code>scancel</code>, with access to the <code>chorus</code> partition. If <code>sinfo -p chorus</code>
-  shows nothing, ask Scientific Computing for access.</li>
+<li><strong>A Fred Hutch cluster account</strong> that can log in to maestro and submit jobs with <code>sbatch</code>,
+  <code>srun</code>, <code>squeue</code> and <code>scancel</code>, with access to the <code>chorus</code> partition. If a job submitted to
+  <code>chorus</code> is rejected, ask Scientific Computing for access.</li>
 <li><strong>Write access to your home folder and a lab folder</strong> that the GPU nodes can read, such as
   your lab's Fast storage (<code>/fh/fast/lastname_f/</code>, where <code>lastname_f</code> is your PI's last name and
   first initial).</li>
 <li><strong>About 31 GB free in that lab folder</strong> for one shared installation: 15 GB for the Python
   environment and 16 GB for the model. Your screens need more (see
   <a href="../screens/#sizing-shards-and-time-limits">Sizing</a>).</li>
-<li><strong>Internet access once</strong>, during setup, from a login node or a CPU job: GitHub, the Python
+<li><strong>Internet access once</strong>, during setup, from maestro or a CPU job: GitHub, the Python
   Package Index (PyPI), Hugging Face and the <code>uv</code> installer. Jobs run offline after that.</li>
-<li><strong>A terminal with SSH to rhino</strong>, on campus or through the VPN.</li>
+<li><strong>A terminal with SSH to maestro</strong>, on campus or through the VPN.</li>
 </ul>
 <p>You do <strong>not</strong> need root, <code>sudo</code>, Docker, systemd, a module installed by administrators, or a
 service run by Scientific Computing. The scripts install everything into your own folders.</p>
@@ -920,8 +920,12 @@ changes before planning a large run.</p>
 <td>request about one CPU per 4 GB you need</td>
 </tr>
 <tr>
+<td><strong>maestro</strong>, the head node for <code>chorus</code>, runs the same operating system as the harmony nodes and has two L40S GPUs for interactive use</td>
+<td>use it for setup, checks and submitting jobs. Jobs inherit the environment of the shell that submits them, and maestro's matches the GPU nodes</td>
+</tr>
+<tr>
 <td>The harmony nodes run a newer operating system than rhino and need their own environment modules</td>
-<td>the scripts use no modules. Run <code>module purge</code> before submitting so nothing from rhino leaks into jobs</td>
+<td>the scripts use no modules. If you submit from rhino instead, run <code>module purge</code> first so nothing from rhino leaks into jobs</td>
 </tr>
 <tr>
 <td>Each harmony node has 3 TB of node-local disk (<code>/loc</code>)</td>
@@ -996,7 +1000,7 @@ on every node need to read them.</p>
   <a href="../check-gpu/">Check the GPU node</a> reports the version. If it is older, ask Scientific
   Computing about an update. Otherwise a package set for CUDA 12 would have to be prepared and
   tested for this repository.</li>
-<li><strong>SSH from rhino to a node running your job.</strong> Only the Jupyter and API-server tunnels in
+<li><strong>SSH from maestro to a node running your job.</strong> Only the Jupyter and API-server tunnels in
   <a href="../interactive/">Interactive work</a> need it. Batch jobs do not.</li>
 <li><strong>Apptainer</strong>, only if you choose the optional container route in <a href="../setup/#alternative-apptainer">setup</a>.</li>
 </ul>

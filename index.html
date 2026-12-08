@@ -863,8 +863,8 @@
 
 <h1 id="cellgemma-on-the-fred-hutch-cluster">CellGemma on the Fred Hutch cluster<a class="headerlink" href="#cellgemma-on-the-fred-hutch-cluster" title="Permanent link">&para;</a></h1>
 <p>This guide shows Fred Hutch researchers how to run Google DeepMind's <strong>CellGemma</strong> as batch
-jobs on the Fred Hutch SLURM cluster (gizmo). You submit work from a login node, log off, and
-collect the results later. Everything runs under your own account. You need no root access,
+jobs on the Fred Hutch SLURM cluster (gizmo). You submit work from maestro, the head node for
+the cluster's L40S GPU nodes, log off, and collect the results later. Everything runs under your own account. You need no root access,
 no software installed by administrators, and no service run on your behalf.</p>
 <blockquote>
 <p><strong>Research use only.</strong> CellGemma predictions are hypotheses that need laboratory
@@ -883,7 +883,7 @@ batch workflow runs screens like that across the cluster's GPUs. See
 <a href="concepts/">CellGemma concepts</a> for how it works and what it can and cannot tell you.</p>
 <h2 id="how-the-pieces-fit">How the pieces fit<a class="headerlink" href="#how-the-pieces-fit" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-    A["Login node (rhino)&lt;br/&gt;slurm/setup.sh: environment + model, once&lt;br/&gt;slurm/submit_screen.sh: check, shard, submit"] --&gt; B["chorus partition (harmony nodes)&lt;br/&gt;array job: one NVIDIA L40S per task&lt;br/&gt;vLLM runs CellGemma in the job"]
+    A["maestro (head node, same OS as the GPU nodes)&lt;br/&gt;slurm/setup.sh: environment + model, once&lt;br/&gt;slurm/submit_screen.sh: check, shard, submit"] --&gt; B["chorus partition (harmony nodes)&lt;br/&gt;array job: one NVIDIA L40S per task&lt;br/&gt;vLLM runs CellGemma in the job"]
     B --&gt; C["campus-new partition&lt;br/&gt;merge job: combine shards,&lt;br/&gt;rank perturbations"]
     C --&gt; D["Your lab folder&lt;br/&gt;merged/summary.csv&lt;br/&gt;vectors, provenance, logs"]</code></pre>
 <ul>
@@ -895,7 +895,7 @@ batch workflow runs screens like that across the cluster's GPUs. See
 <h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <p>These are the commands for someone who has done this before. The full walk-through follows
 in the next pages. Replace <code>lastname_f</code> with your lab's folder name.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. On a login node: get the scripts and point them at your lab storage</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># 1. On maestro (ssh maestro): get the scripts and point them at your lab storage</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/robert-mcdermott/cellgemma-fh-slurm.git<span class="w"> </span>~/cellgemma-fh-slurm
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>~/cellgemma-fh-slurm
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CELLGEMMA_VENV</span><span class="o">=</span>/fh/fast/lastname_f/cellgemma/envs/cellgemma

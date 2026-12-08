@@ -965,12 +965,12 @@
 
 <h1 id="one-time-setup">One-time setup<a class="headerlink" href="#one-time-setup" title="Permanent link">&para;</a></h1>
 <p>Setup installs a Python environment with vLLM, Transformers and the CellGemma toolkit, and
-downloads the model. It runs as your own user on a login node and needs no GPU. Plan on about
+downloads the model. It runs as your own user on maestro and needs no GPU. Plan on about
 half an hour, most of it downloading.</p>
 <p><strong>Lab members:</strong> if someone in your lab has already done this, skip to
 <a href="#join-your-labs-installation">Join your lab's installation</a>.</p>
 <h2 id="1-log-in-and-get-the-repository">1. Log in and get the repository<a class="headerlink" href="#1-log-in-and-get-the-repository" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>rhino<span class="w">                      </span><span class="c1"># or your usual way onto a Fred Hutch login node</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>maestro<span class="w">                    </span><span class="c1"># the head node for the chorus GPU nodes</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/robert-mcdermott/cellgemma-fh-slurm.git<span class="w"> </span>~/cellgemma-fh-slurm
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span>~/cellgemma-fh-slurm
 </code></pre></div>
@@ -1012,14 +1012,15 @@ lists what it will do and the space it needs, and asks before starting:</p>
 <li>makes the files you created readable by others who can reach the folder, so your lab can
    share them.</li>
 </ol>
-<p>uv's Python and its download cache go next to the environment, not into your home folder. The
-login nodes run an older operating system than the GPU nodes; setup installs a standalone
-Python and the package builds the GPU nodes need, so that difference does not matter.</p>
+<p>uv's Python and its download cache go next to the environment, not into your home folder.
+maestro runs the same operating system as the GPU nodes. Setup also works from rhino, whose
+operating system is older: it installs a standalone Python and the package builds the GPU nodes
+need, so that difference does not matter.</p>
 <p>Running <code>bash slurm/setup.sh</code> again is safe: it does only what is missing and says
 <code>Everything is already set up.</code> when nothing is. If a download is interrupted, run it again and
 it resumes.</p>
 <h3 id="run-setup-as-a-batch-job-instead">Run setup as a batch job instead<a class="headerlink" href="#run-setup-as-a-batch-job-instead" title="Permanent link">&para;</a></h3>
-<p>If downloads are not allowed on the login node, or you want to log off while it runs, submit
+<p>If downloads are not allowed on maestro, or you want to log off while it runs, submit
 setup as a CPU job. <code>--yes</code> approves the steps, because a batch job has no terminal to ask:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sbatch<span class="w"> </span>--partition<span class="o">=</span>campus-new<span class="w"> </span>--cpus-per-task<span class="o">=</span><span class="m">4</span><span class="w"> </span>--time<span class="o">=</span><span class="m">03</span>:00:00<span class="w"> </span>--output<span class="o">=</span>setup-%j.out<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>--wrap<span class="w"> </span><span class="s2">"bash slurm/setup.sh --yes"</span>

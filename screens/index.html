@@ -953,7 +953,7 @@
 
 <h1 id="batch-screens">Batch screens<a class="headerlink" href="#batch-screens" title="Permanent link">&para;</a></h1>
 <p>A screen is a CSV of perturbations run against one control cell. <code>slurm/submit_screen.sh</code> runs
-the whole batch workflow with one command on a login node:</p>
+the whole batch workflow with one command on maestro:</p>
 <ol>
 <li><strong>Checks</strong> the CSV, decoder, control cell and readout genes without a GPU, so mistakes fail
    in seconds instead of after hours in the queue. It refuses rows whose type does not match the
@@ -963,7 +963,7 @@ the whole batch workflow with one command on a login node:</p>
 <li><strong>Submits a merge job</strong> on a CPU node that waits for the whole array. It merges only when
    every shard is complete, then writes the ranked <code>merged/summary.csv</code>.</li>
 </ol>
-<p>Every command on this page runs on a login node with the environment loaded:</p>
+<p>Every command on this page runs on maestro with the environment loaded:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">cd</span><span class="w"> </span>~/cellgemma-fh-slurm
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>module<span class="w"> </span>purge
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">source</span><span class="w"> </span>slurm/env.sh<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cellgemma_activate

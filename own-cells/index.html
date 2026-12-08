@@ -949,7 +949,7 @@ use <code>l1000</code> only with L1000-like data.</p>
 </table>
 <p>Large files need memory. Memory is not scheduled on the cluster, so request CPUs as a proxy,
 about one per 4 GB: <code>sbatch --cpus-per-task=8 ...</code> for about 32 GB.</p>
-<p>For small files you can run the same thing directly in a shell on a login node or an
+<p>For small files you can run the same thing directly in a shell on maestro or an
 interactive session:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cellgemma<span class="w"> </span>preprocess<span class="w"> </span>--h5ad<span class="w"> </span>a549_screen.h5ad<span class="w"> </span>--decoder<span class="w"> </span>tahoe<span class="w"> </span>--control-key<span class="w"> </span>treatment<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--control-value<span class="w"> </span>DMSO<span class="w"> </span>--layer<span class="w"> </span>counts<span class="w"> </span>--out<span class="w"> </span>a549_dmso.json
